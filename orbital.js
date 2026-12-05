@@ -119,6 +119,16 @@ const atmosphereFragmentSource = `
   }
 `;
 
+const atmosphereCopySource = `
+  precision mediump float;
+  varying mediump vec2 uv;
+  uniform sampler2D atmosphere;
+
+  void main() {
+    gl_FragColor = texture2D(atmosphere, uv);
+  }
+`;
+
 function makePortal() {
   const vertices = [];
   let seed = 2914;
@@ -224,6 +234,32 @@ function createProgram(gl, vertexCode, fragmentCode) {
   return null;
 }
 
+function createAtmosphereTarget(gl) {
+  const program = createProgram(gl, atmosphereVertexSource, atmosphereCopySource);
+  if (!program) return null;
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  if (!texture || !framebuffer) {
+    gl.deleteTexture(texture);
+    gl.deleteFramebuffer(framebuffer);
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  return {program, texture, framebuffer, corner: gl.getAttribLocation(program, 'corner'),
+    sampler: gl.getUniformLocation(program, 'atmosphere')};
+}
+
 function createAtmosphere(gl) {
   const program = createProgram(gl, atmosphereVertexSource, atmosphereFragmentSource);
   if (!program) return null;
@@ -236,19 +272,74 @@ function createAtmosphere(gl) {
   const phase = gl.getUniformLocation(program, 'phase');
   const aspect = gl.getUniformLocation(program, 'aspect');
   const viewpoint = gl.getUniformLocation(program, 'viewpoint');
+  let target;
+  let targetWidth = 0;
+  let targetHeight = 0;
+  let reduced = false;
 
-  return (elapsed, ratio, view) => {
-    gl.disable(gl.BLEND);
-    gl.useProgram(program);
+  function resize(width, height) {
+    reduced = false;
+    // The extra pass saves little on small canvases.
+    if (width * height < 160_000) return;
+    if (target === undefined) {
+      try { target = createAtmosphereTarget(gl); } catch { target = null; }
+    }
+    if (!target) return;
+
+    const w = Math.max(1, Math.round(width * .68));
+    const h = Math.max(1, Math.round(height * .68));
+    if (w !== targetWidth || h !== targetHeight) {
+      gl.bindTexture(gl.TEXTURE_2D, target.texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+      const complete = gl.getError() === gl.NO_ERROR &&
+        gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!complete) {
+        gl.deleteTexture(target.texture);
+        gl.deleteFramebuffer(target.framebuffer);
+        gl.deleteProgram(target.program);
+        target = null;
+        return;
+      }
+      targetWidth = w;
+      targetHeight = h;
+    }
+    reduced = true;
+  }
+
+  function drawTriangle(attribute) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1f(phase, (elapsed % 16) * turn / 16);
-    gl.uniform1f(aspect, ratio);
-    gl.uniform2f(viewpoint, view.x, view.y);
+    gl.enableVertexAttribArray(attribute);
+    gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disableVertexAttribArray(corner);
-  };
+    gl.disableVertexAttribArray(attribute);
+  }
+
+  function draw(elapsed, width, height, view) {
+    gl.disable(gl.BLEND);
+    if (reduced) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+      gl.viewport(0, 0, targetWidth, targetHeight);
+    }
+    gl.useProgram(program);
+    gl.uniform1f(phase, (elapsed % 16) * turn / 16);
+    gl.uniform1f(aspect, width / height);
+    gl.uniform2f(viewpoint, view.x, view.y);
+    drawTriangle(corner);
+    if (!reduced) return;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, width, height);
+    gl.useProgram(target.program);
+    gl.bindTexture(gl.TEXTURE_2D, target.texture);
+    gl.uniform1i(target.sampler, 0);
+    drawTriangle(target.corner);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+
+  return {draw, resize};
 }
 
 function createPortal(canvas) {
@@ -268,7 +359,7 @@ function createPortal(canvas) {
   const fit = gl.getUniformLocation(program, 'fit');
   const time = gl.getUniformLocation(program, 'time');
   const viewpoint = gl.getUniformLocation(program, 'viewpoint');
-  const drawAtmosphere = createAtmosphere(gl);
+  const atmosphere = createAtmosphere(gl);
   let scale = 1;
 
   gl.clearColor(0, 0, 0, 0);
@@ -276,7 +367,7 @@ function createPortal(canvas) {
 
   function draw(elapsed, view) {
     const { width, height } = canvas;
-    if (drawAtmosphere) drawAtmosphere(elapsed, width / height, view);
+    if (atmosphere) atmosphere.draw(elapsed, width, height, view);
     else gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.useProgram(program);
@@ -300,11 +391,12 @@ function createPortal(canvas) {
     canvas.width = Math.max(1, Math.round(width * density));
     canvas.height = Math.max(1, Math.round(height * density));
     gl.viewport(0, 0, canvas.width, canvas.height);
+    atmosphere?.resize(canvas.width, canvas.height);
     scale = Math.min(canvas.width, canvas.height) * 0.565;
     draw(elapsed, view);
   }
 
-  return { draw, resize, hasAtmosphere: Boolean(drawAtmosphere) };
+  return { draw, resize, hasAtmosphere: Boolean(atmosphere) };
 }
 
 function mountHero(art) {
