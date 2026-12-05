@@ -49,7 +49,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--anchor-offset); }
-body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; font-weight: 450; line-height: 1.62; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; font-weight: 450; line-height: 1.62; overflow-wrap: anywhere; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; }
@@ -363,7 +363,7 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 }
 @media (max-width: 50em) {
   :root { --anchor-offset: 6.5rem; }
-  .header { grid-template-columns: 1fr auto; gap: 0 .5rem; padding-top: .3rem; }
+  .header { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .5rem; padding-top: .3rem; }
   .nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: space-between; gap: .1rem; padding-block: .15rem .3rem; }
   .nav a { flex: 1 0 auto; max-width: 100%; overflow-wrap: anywhere; padding-inline: .12rem; font-size: .875rem; }
   .mark { width: 29px; height: 29px; }
@@ -393,13 +393,20 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .search-icon { left: .75rem; }
   .search input { padding-left: 2rem; }
   .search input::placeholder { font-size: .875rem; }
-  .about-grid { grid-template-columns: 1fr; }
-  .profile-links { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-links { grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 721px) and (max-width: 930px) {
+@media (min-width: 721px) and (max-width: 930px), (orientation: landscape) and (min-width: 39em) and (max-width: 720px) {
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-moon { grid-column: 1 / -1; }
   .feature:not(.feature-moon) { grid-column: span 1; }
   .feature:last-child { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (min-width: 39em) and (max-width: 720px) {
+  .filters { grid-template-columns: auto minmax(0, 1fr); }
+  .search-label { align-self: center; }
+  .filters > :is(.tabs, .catalog-options) { grid-column: 1 / -1; }
+  .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
