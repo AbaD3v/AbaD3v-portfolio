@@ -878,7 +878,7 @@ function studioReflection(renderer) {
   }
 }
 
-export function mountShowcase(section, covers, {onDemand = false} = {}) {
+export function mountShowcase(section, covers, {onDemand = false, onAvailabilityChange} = {}) {
   const button = section.querySelector('.model-toggle');
   const motion = createMotionPreference('gallery');
   const compact = matchMedia('(max-width: 720px)');
@@ -906,6 +906,7 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
       const cover = section.querySelector('[data-model="moon"]');
       const card = cards.get(cover);
       requestAnimationFrame(() => {
+        if (!available) return;
         if (inspector?.open) inspector.refresh(card);
         else if (visible.has(card)) paint(card);
       });
@@ -916,7 +917,16 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
   let available = true;
 
   function draw(art, context, width, height, time, yaw, pitch, zoom, lift) {
+    if (!available) return;
     const {model, scene, camera, update} = art;
+    if (renderer.isWebGLRenderer && reflection === undefined) {
+      try { reflection = studioReflection(renderer); } catch { reflection = null; }
+    }
+    const environment = reflection?.texture ?? null;
+    if (scene.environment !== environment) {
+      scene.environment = environment;
+      scene.environmentIntensity = .59;
+    }
     model.rotation.set(pitch, yaw, 0);
     model.position.y = lift;
     update(time);
@@ -972,7 +982,7 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
     const paused = motion.paused;
     button.textContent = paused ? 'Запустить 3D' : 'Пауза 3D';
     const animating = inspector?.open ? inspector.playing : !paused && visible.size;
-    if (animating && !document.hidden) {
+    if (available && animating && !document.hidden) {
       if (!frame) frame = requestAnimationFrame(advance);
     } else {
       cancelAnimationFrame(frame);
@@ -996,13 +1006,6 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
         : './assets/models/lunar-surface.webp';
     }
     const art = makeScene(model, model === 'moon' ? lunarImage : undefined);
-    if (renderer.isWebGLRenderer && reflection === undefined) {
-      try { reflection = studioReflection(renderer); } catch { reflection = null; }
-    }
-    if (reflection) {
-      art.scene.environment = reflection.texture;
-      art.scene.environmentIntensity = .59;
-    }
     const card = {cover, ctx, art, time: 0, tiltX: 0, tiltY: 0};
     cards.set(cover, card);
     return card;
@@ -1018,28 +1021,20 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
   }
 
   const observer = onDemand ? null : new IntersectionObserver(entries => {
+    if (!available) return;
     for (const entry of entries) {
       const cover = entry.target;
       if (!entry.isIntersecting) {
         visible.delete(cards.get(cover));
         continue;
       }
-      const isNew = !cards.has(cover);
       const card = prepareCard(cover);
       if (!card) continue;
-      if (isNew) {
-        paint(card);
-        button.hidden = false;
-        if (inspector) {
-          const trigger = cover.querySelector('.model-open');
-          const name = cover.closest('article').querySelector('h3').textContent;
-          trigger.setAttribute('aria-label', 'Рассмотреть 3D-модель ' + name);
-          trigger.addEventListener('click', () => openModel(cover));
-          trigger.hidden = false;
-        }
-      } else if (motion.paused && !inspector?.open) {
+      if (!cover.classList.contains('has-model') || (motion.paused && !inspector?.open)) {
         paint(card);
       }
+      button.hidden = false;
+      if (inspector) cover.querySelector('.model-open').hidden = false;
       visible.add(card);
     }
     sync();
@@ -1047,6 +1042,12 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
 
   if (observer) {
     for (const cover of covers) {
+      if (inspector) {
+        const trigger = cover.querySelector('.model-open');
+        const name = cover.closest('article').querySelector('h3').textContent;
+        trigger.setAttribute('aria-label', 'Рассмотреть 3D-модель ' + name);
+        trigger.addEventListener('click', () => openModel(cover));
+      }
       observer.observe(cover);
       cover.addEventListener('pointermove', event => {
         const card = cards.get(cover);
@@ -1076,15 +1077,32 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
   });
   renderer.domElement.addEventListener('webglcontextlost', () => {
     available = false;
+    const focus = document.activeElement;
     observer?.disconnect();
     visible.clear();
     for (const cover of covers) {
       cover.classList.remove('has-model');
-      if (inspector) cover.querySelector('.model-open').hidden = true;
+      if (inspector) {
+        const trigger = cover.querySelector('.model-open');
+        trigger.hidden = true;
+        if (focus === trigger) cover.closest('article').focus({preventScroll: true});
+      }
     }
     inspector?.close();
     button.hidden = true;
+    if (focus === button) section.querySelector('a[href="#catalog"]').focus({preventScroll: true});
     sync();
+    onAvailabilityChange?.(false);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    reflection?.dispose();
+    reflection = undefined;
+    available = true;
+    for (const cover of covers) {
+      if (observer) observer.observe(cover);
+      else if (inspector) cover.querySelector('.model-open').hidden = false;
+    }
+    onAvailabilityChange?.(true);
   });
   return {openModel};
 }

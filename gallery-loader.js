@@ -8,8 +8,17 @@ let showReloadOptions;
 let restoreCatalogLinks;
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-34');
-  try { return module.mountShowcase(projects, covers, {onDemand}); } catch { return null; }
+  const module = await import('./project-models.js?v=portfolio-38');
+  try {
+    return module.mountShowcase(projects, covers, {
+      onDemand,
+      onAvailabilityChange(available) {
+        if (!canOpenModel) return;
+        if (available) restoreCatalogLinks = enableCatalogPreview(onDemand);
+        else restoreCatalogLinks?.();
+      },
+    });
+  } catch { return null; }
 }
 
 function getShowcase(onDemand = false) {
