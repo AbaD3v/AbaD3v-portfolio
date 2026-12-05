@@ -868,7 +868,7 @@ function studioReflection(renderer) {
   }
   const generator = new THREE.PMREMGenerator(renderer);
   try {
-    return generator.fromScene(studio, .035, .1, 25);
+    return generator.fromScene(studio, .035, .1, 25, {size: 128});
   } finally {
     generator.dispose();
     for (const panel of studio.children) {
