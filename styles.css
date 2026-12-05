@@ -77,6 +77,7 @@ h1, h2, h3, p, dl { margin: 0; }
 .nav a[aria-current='location'] { background: #2d211d; color: #ffc4a5; }
 .nav a:hover, .header-link:hover, .footer a:hover { color: var(--hot); }
 .header-link { justify-self: end; display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding-inline: .85rem; font-weight: 650; font-size: .875rem; }
+.masthead a:focus-visible { outline-offset: 2px; }
 .hero {
   position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
   min-height: clamp(29rem, 47vw, 40rem);
@@ -579,6 +580,16 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .catalog { padding-block-start: .5rem; }
   .catalog .section-head { margin-bottom: .75rem; }
   .filters { padding-block: .6rem; margin-bottom: .625rem; }
+}
+@media (max-width: 420px) {
+  .masthead { container: mobile-masthead / inline-size; }
+  @container mobile-masthead (width < 10rem) {
+    .header.wrap { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); row-gap: .2rem; }
+    .header-link { grid-row: 3; margin-block: .1rem .35rem; }
+    .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav a { min-inline-size: 0; padding-inline: 0; overflow-wrap: anywhere; }
+    .nav a:last-child { grid-column: 1 / -1; }
+  }
 }
 @media (max-height: 500px) and (orientation: landscape),
        (max-width: 420px) and (scripting: none) {
