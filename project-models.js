@@ -1128,46 +1128,103 @@ function voice(root) {
 }
 
 function fields(root) {
-  const earth = surface(0x59412e), edge = surface(0x866746, {metalness: .31, roughness: .38});
-  const path = surface(0xb08d5b), light = neon(0x7ef1c8);
-  const platform = group(root, 0, -.42);
+  const field = group(root, 0, .17);
+  const earth = surface(0x523b2d), edge = surface(0x866746, {metalness: .27, roughness: .44});
+  const path = surface(0xb08d5b), metal = surface(0x476967, {metalness: .59, roughness: .35});
+  const light = neon(0x80ffcf);
+  const platform = group(field, 0, -.42);
   platform.rotation.x = -Math.PI / 2;
   bevel(platform, 2.44, 1.74, .13, .12, edge);
+  bevel(platform, 2.31, 1.61, .045, .101, earth, 0, 0, -.061);
   bevel(platform, 2.35, 1.66, .073, .12, earth, 0, 0, .083);
-  block(platform, 2.24, .085, .032, path, 0, 0, .125);
-  block(platform, .084, 1.54, .032, path, 0, 0, .125);
+  block(platform, 2.24, .085, .028, path, 0, 0, .125);
+  block(platform, .084, 1.49, .027, path, 0, 0, .126);
 
-  const crops = [0x3f734e, 0xa58748, 0x6da158, 0x988651];
-  for (let plot = 0; plot < crops.length; plot++) {
-    const x = plot % 2 ? .57 : -.57;
-    const y = plot < 2 ? .39 : -.39;
-    const crop = surface(crops[plot]);
-    bevel(platform, 1.02, .637, .04, .068, crop, x, y, .137);
-    for (let row = 0; row < 7; row++) {
-      const ridge = block(platform, .049, .553, .044, crop, x + (row - 3) * .137, y, .169);
-      ridge.rotation.z = plot % 2 ? .10 : -.10;
-    }
-  }
-  const scanner = group(root, 0, 0, 0);
-  const glass = new THREE.MeshBasicMaterial({
-    color: 0x88efc1, transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide,
-  });
-  const beam = place(scanner, new THREE.PlaneGeometry(1.41, .57), glass, 0, -.003);
-  beam.rotation.y = Math.PI / 2;
-  strut(scanner, [0, .283, -.705], [0, .283, .705], .014, light);
-  strut(scanner, [0, -.278, -.705], [0, -.278, .705], .011, light);
-  for (const side of [-1, 1]) {
-    strut(scanner, [0, -.278, side * .705], [0, .283, side * .705], .013, light);
-    place(scanner, new THREE.OctahedronGeometry(.063), light, 0, .283, side * .705);
-  }
-  const sensors = [
-    globe(platform, .053, light, -1.09, -.737, .166),
-    globe(platform, .053, light, 1.09, .737, .166),
+  const zones = [
+    {x: -.57, y: .39, bed: 0x41664c, leaf: 0x7eae69, grain: false},
+    {x: .57, y: .39, bed: 0x88723b, leaf: 0xecc776, grain: true},
+    {x: -.57, y: -.39, bed: 0x376551, leaf: 0x79c694, grain: false},
+    {x: .57, y: -.39, bed: 0x6d5335, leaf: 0xd4ad63, grain: true},
   ];
+  const cropMaterial = surface(0xffffff, {roughness: .79, metalness: .03});
+  const rowsPerBed = 6, sproutsPerRow = 5;
+  const rows = new THREE.InstancedMesh(new THREE.BoxGeometry(.050, .54, .017), cropMaterial,
+    zones.length * rowsPerBed);
+  const sprouts = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1), cropMaterial,
+    rows.count * sproutsPerRow * 2);
+  const pose = new THREE.Object3D();
+  const color = new THREE.Color();
+  let rowIndex = 0, sproutIndex = 0;
+  const indicators = zones.map(({x, y, bed, leaf, grain}, plot) => {
+    const soil = surface(bed, {emissive: 0x4b9868, emissiveIntensity: 0});
+    bevel(platform, 1.02, .637, .038, .061, soil, x, y, .135);
+    for (let row = 0; row < rowsPerBed; row++) {
+      const lane = x + (row - (rowsPerBed - 1) / 2) * .153;
+      pose.position.set(lane, y, .164);
+      pose.scale.setScalar(1);
+      pose.rotation.set(0, 0, 0);
+      pose.updateMatrix();
+      rows.setMatrixAt(rowIndex, pose.matrix);
+      rows.setColorAt(rowIndex++, color.setHex(bed).multiplyScalar(.79 + (row % 3) * .073));
+      for (let seed = 0; seed < sproutsPerRow; seed++) {
+        const along = y + (seed - 2) * .108;
+        const shift = .010 * Math.sin(plot + row * 3.3 + seed * 2.1);
+        for (const side of [-1, 1]) {
+          pose.position.set(lane + side * .017 + shift, along + side * .021, grain ? .195 : .180);
+          pose.scale.set(grain ? .019 : .039, grain ? .022 : .025, grain ? .045 : .028);
+          pose.rotation.set(grain ? side * .21 : .20, side * .28, side * .57 + shift * 19);
+          pose.updateMatrix();
+          sprouts.setMatrixAt(sproutIndex, pose.matrix);
+          sprouts.setColorAt(sproutIndex++, color.setHex(leaf).multiplyScalar(.80 + ((plot + row + seed) % 4) * .103));
+        }
+      }
+    }
+    const lens = light.clone();
+    lens.color.setHex(0x365b54);
+    const post = group(platform, Math.sign(x) * 1.112, y, .135);
+    cylinder(post, .046, .042, metal).rotation.x = Math.PI / 2;
+    globe(post, .028, lens, 0, 0, .033);
+    return {x, lens, soil};
+  });
+  for (const instances of [rows, sprouts]) {
+    instances.instanceMatrix.needsUpdate = true;
+    instances.instanceColor.needsUpdate = true;
+    platform.add(instances);
+  }
+
+  const scanner = group(field);
+  const glass = new THREE.MeshBasicMaterial({
+    color: 0x88efc1, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const beam = place(scanner, new THREE.PlaneGeometry(1.53, .375), glass, 0, -.036);
+  beam.rotation.y = Math.PI / 2;
+  strut(scanner, [0, .159, -.765], [0, .159, .765], .020, metal);
+  strut(scanner, [0, .146, -.745], [0, .146, .745], .010, light);
+  const projection = light.clone();
+  block(scanner, .026, .009, 1.46, projection, 0, -.237);
+  const reading = place(scanner, new THREE.OctahedronGeometry(.043), light, 0, .169);
+  for (const side of [-1, 1]) {
+    const z = side * .765;
+    strut(scanner, [0, -.238, z], [0, .151, z], .018, metal);
+    bevel(scanner, .096, .058, .088, .018, metal, 0, .151, z);
+    block(scanner, .062, .015, .013, light, 0, .153, z + .053 * side);
+    block(scanner, .107, .043, .075, metal, 0, -.243, z);
+    block(field, 2.19, .027, .039, metal, 0, -.270, z);
+  }
+  const {smoothstep} = THREE.MathUtils;
   return t => {
-    scanner.position.x = Math.sin(t * .97) * 1.01;
-    glass.opacity = .17 + .07 * Math.sin(t * 3.6) ** 2;
-    sensors.forEach((sensor, i) => { sensor.scale.setScalar(.75 + .30 * Math.cos(t * 3 + i) ** 2); });
+    const phase = t % 8 * Math.PI / 4;
+    const speed = Math.abs(Math.sin(phase));
+    scanner.position.x = -1.04 * Math.cos(phase);
+    reading.position.z = .645 * Math.sin(phase * 2);
+    reading.rotation.y = phase * 2;
+    glass.opacity = .10 + .13 * speed;
+    projection.emissiveIntensity = .27 + .72 * speed;
+    for (const {x, lens, soil} of indicators) {
+      const active = 1 - smoothstep(Math.abs(scanner.position.x - x), .14, .53);
+      lens.emissiveIntensity = .085 + active * 1.30;
+      soil.emissiveIntensity = active * .25;
+    }
   };
 }
 
@@ -1414,7 +1471,7 @@ const definitions = {
   chat: [chat, 0xd2a4fc, 1.11],
   sql: [sql, 0x6bdcbf, 1.10],
   voice: [voice, 0xffa46a, 1.13],
-  agro: [fields, 0x8bd7a2, 1.06],
+  agro: [fields, 0x8bd7a2, .965],
   bilim: [book, 0xd99df2, 1.10],
   apex: [driftCar, 0xffaa6e, 1.02],
 };
