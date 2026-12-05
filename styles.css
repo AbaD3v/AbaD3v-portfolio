@@ -292,7 +292,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .project {
   --kind-color: #daccc4;
   min-width: 0; display: flex; flex-direction: column; gap: .65rem;
-  padding: clamp(1rem, 2vw, 1.45rem);
+  padding: clamp(1rem, 2vw, 1.45rem) clamp(16px, 2vw, 1.45rem);
   border: 1px solid #34323a; border-radius: 15px;
   background: linear-gradient(145deg, #1e1d23, #15161b 64%);
   transition: border-color .18s ease;
@@ -301,13 +301,13 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .project[data-kind='ai'] { --kind-color: #dec2ff; }
 .project[data-kind='edu'] { --kind-color: #ffe0a5; }
 .project:hover, .project:focus-within, .project:target { border-color: #86675c; }
-.project-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.project-heading > div { min-width: 0; }
+.project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.project-heading > div { flex: 1 1 9rem; min-width: 0; }
 .project h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); letter-spacing: -.016em; overflow-wrap: anywhere; line-height: 1.24; font-weight: 730; }
 .project p { color: var(--muted); text-wrap: pretty; }
 .project .project-kind { color: var(--kind-color); font-size: .875rem; font-weight: 650; margin-bottom: .3rem; }
 .catalog-poster {
-  flex: none; width: clamp(4.5rem, 9vw, 6rem); height: auto; aspect-ratio: 3 / 2;
+  flex: none; width: clamp(72px, 9vw, 96px); height: auto; aspect-ratio: 3 / 2; margin-inline-start: auto;
   object-fit: contain; border: 1px solid #ffffff1c; border-radius: 10px;
   background: radial-gradient(ellipse at center, var(--stage-light), var(--stage-dark));
 }
