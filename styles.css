@@ -642,3 +642,11 @@ html:has(.model-inspector[open]) { overflow: hidden; }
     outline-offset: -2px;
   }
 }
+
+@media (max-width: 380px) {
+  .hero-copy { padding-inline: min(1.25rem, 6.3dvw); }
+  .hero-lead { font-size: min(clamp(1.125rem, calc(.98rem + .95vw), 1.625rem), 10dvw); }
+  .hero .eyebrow { gap: min(.7rem, 3.5dvw); }
+  .hero .eyebrow::before { width: min(1.35rem, 6.8dvw); flex-shrink: 0; }
+  .section h2 { font-size: min(clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem), 15dvw); }
+}
