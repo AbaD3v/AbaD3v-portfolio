@@ -8,29 +8,36 @@
   <title>Маметжан Абзал — AbaD3v</title>
   <link rel="icon" href="./assets/mark.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=atmosphere">
+  <link rel="stylesheet" href="./styles.css?v=portfolio-2">
+  <script type="module" src="./site-navigation.js"></script>
   <script type="module" src="./portfolio.js"></script>
   <script type="module" src="./orbital.js?v=atmosphere"></script>
   <script type="module" src="./project-models.js"></script>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#main">Перейти к содержимому</a>
-  <header class="header wrap" id="top">
-    <a class="brand" href="#top" aria-label="AbaD3v, в начало"><span class="mark" aria-hidden="true">A<span>.</span></span>AbaD3v</a>
-    <nav class="nav" aria-label="Основная навигация">
-      <a href="#projects">Проекты</a><a href="#models">Модели</a><a href="#about">Обо мне</a><a href="#profiles">Профили</a>
-    </nav>
-    <a class="header-link" href="https://github.com/AbaD3v">GitHub</a>
+  <header class="masthead">
+    <div class="header wrap">
+      <a class="brand" href="#top" aria-label="AbaD3v, в начало"><span class="mark" aria-hidden="true">A<span>.</span></span>AbaD3v</a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#projects">Проекты</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#models">Модели</a>
+        <a href="#about">Обо мне</a>
+        <a href="#profiles">Профили</a>
+      </nav>
+      <a class="header-link" href="https://github.com/AbaD3v" aria-label="AbaD3v на GitHub">GitHub</a>
+    </div>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="indicator"></span> Маметжан Абзал</p>
-        <h1 id="hero-title">AbaD3v<span>.</span></h1>
-        <p class="hero-lead">Разрабатываю сайты и ботов.<br>Обучаю языковые модели.</p>
+        <p class="eyebrow">Маметжан Абзал</p>
+        <h1 id="hero-title">AbaD3v<span aria-hidden="true">.</span></h1>
+        <p class="hero-lead">Разрабатываю сайты и ботов, обучаю языковые модели.</p>
         <div class="actions">
           <a class="button solid" href="#projects">Смотреть проекты</a>
-          <a class="button subtle" href="https://huggingface.co/AbaD3v">Hugging Face</a>
+          <a class="button subtle" href="#catalog">Весь каталог</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -41,7 +48,8 @@
         <canvas class="orbital-canvas"></canvas>
       </div>
       <button class="orbital-toggle" type="button" aria-label="Приостановить анимацию первого экрана" hidden>
-        <span aria-hidden="true"></span>
+        <span class="motion-icon" aria-hidden="true"></span>
+        <span>Анимация</span>
       </button>
     </section>
     <section class="featured wrap section" id="projects" aria-labelledby="projects-title">
