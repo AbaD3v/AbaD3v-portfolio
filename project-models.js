@@ -663,32 +663,76 @@ function kindergarten(root) {
 }
 
 function chat(root) {
-  const pane = surface(0x413362, {metalness:.48, roughness:.29});
-  const reply = surface(0x715789, {metalness:.27, roughness:.32});
+  const pane = surface(0x493968, {metalness: .48, roughness: .29});
+  const reply = surface(0x715789, {metalness: .27, roughness: .32});
+  const trim = surface(0x8464aa, {metalness: .55, roughness: .31});
   const light = neon(0xc1a9ff), pink = neon(0xffa0c7);
-  const front = group(root, -.38, .34, .23);
-  const back = group(root, .46, -.28, -.17);
-  bevel(front, 1.55, .66, .17, .15, pane);
-  bevel(back, 1.28, .51, .15, .12, reply);
-  bevel(front, 1.34, .46, .015, .127, surface(0x292440,{roughness:.28}), 0, 0, .116);
-  bevel(back, 1.10, .35, .016, .103, surface(0x4a385e), 0, 0, .104);
-  const tip = block(front, .20, .20, .13, pane, -.45, -.28, 0);
+  const request = group(root, -.50, .42, .07);
+  const answer = group(root, .51, -.43, .12);
+  bevel(request, 1.50, .62, .17, .145, pane);
+  bevel(answer, 1.43, .59, .15, .135, reply);
+  const requestPane = bevel(request, 1.32, .45, .015, .12, surface(0x2a233b), 0, 0, .125);
+  const answerPane = bevel(answer, 1.26, .43, .016, .112, surface(0x392b4e), 0, 0, .110);
+  const requestPlate = place(request, requestPane.geometry, trim, 0, 0, -.124);
+  const answerPlate = place(answer, answerPane.geometry, trim, 0, 0, -.109);
+  requestPlate.scale.set(.90, .71, 1);
+  answerPlate.scale.set(.90, .71, 1);
+  block(request, .54, .018, .008, light, -.02, -.076, -.137);
+  block(answer, .54, .018, .008, pink, .02, -.076, -.123);
+  const tip = block(request, .19, .19, .12, pane, -.45, -.27);
   tip.rotation.z = Math.PI / 4;
-  const replyTip = block(back, .16, .16, .12, reply, .45, -.24, 0);
+  const replyTip = block(answer, .17, .17, .11, reply, .45, -.254);
   replyTip.rotation.z = Math.PI / 4;
-  const dots = [-.13, .055, .24].map(x => globe(front, .060, light, x, -.006, .145));
-  const avatar = ring(front, .113, .012, pink, -.43, 0, .145);
-  place(front, new THREE.OctahedronGeometry(.065), light, -.43, 0, .148);
-  for (let i = 0; i < 2; i++) bevel(back, .76 - i * .21, .028, .01, .009, i ? pink : light, -.04 - i * .105, .052 - i * .101, .129);
-  const pulse = place(root, new THREE.OctahedronGeometry(.094), pink, .89, .51, -.18);
+
+  const sender = light.clone();
+  ring(request, .096, .011, sender, -.45, 0, .150);
+  const senderHead = globe(request, .045, sender, -.45, .030, .150);
+  senderHead.scale.setScalar(.69);
+  block(request, .086, .035, .008, sender, -.45, -.038, .145);
+  block(request, .74, .026, .009, sender, .126, .056, .148);
+  block(request, .51, .022, .009, sender, .011, -.043, .148);
+
+  ring(answer, .096, .011, pink, -.43, 0, .139);
+  const avatar = place(answer, new THREE.OctahedronGeometry(.060), light, -.43, 0, .147);
+  const dots = [-.10, .075, .25].map(x => globe(answer, .045, light, x, 0, .132));
+  const lines = [.70, .61, .46].map((width, i) => ({
+    width,
+    bar: block(answer, width, .025, .009, i === 2 ? pink : light, 0, .087 - i * .086, .129),
+  }));
+
+  const history = group(root, .84, .51, -.27);
+  const historyLight = pink.clone();
+  bevel(history, .39, .39, .091, .073, pane);
+  ring(history, .096, .011, historyLight, 0, 0, .075);
+  block(history, .012, .072, .014, historyLight, 0, .026, .073);
+  block(history, .052, .012, .014, historyLight, .021, -.009, .073);
+
   return t => {
-    front.position.y = .34 + Math.sin(t * 1.1) * .11;
-    back.position.y = -.28 + Math.sin(t * 1.1 + 1.4) * .11;
-    front.rotation.y = Math.sin(t * .67) * .12;
-    avatar.rotation.y = t * 1.24;
-    pulse.rotation.set(t * .87, t * .76, 0);
-    pulse.position.y = .51 + Math.sin(t * 1.55) * .14;
-    dots.forEach((dot, i) => dot.scale.setScalar(.7 + .46 * (1 + Math.sin(t * 4 - i * 1.1)) / 2));
+    const time = t % 7.8;
+    const phase = time * Math.PI * 2 / 7.8;
+    request.position.y = .42 + Math.sin(phase) * .065;
+    answer.position.y = -.43 + Math.sin(phase + .82) * .06;
+    request.rotation.y = -.08 + Math.sin(phase) * .12;
+    answer.rotation.y = .09 - Math.sin(phase) * .09;
+    avatar.rotation.y = phase * 2;
+    history.rotation.y = -.18 + Math.sin(phase) * .22;
+    const sent = THREE.MathUtils.smoothstep(time, .05, .33) * (1 - THREE.MathUtils.smoothstep(time, .55, 1.20));
+    sender.emissiveIntensity = .33 + .54 * sent;
+
+    const typing = 1 - THREE.MathUtils.smoothstep(time, 2.05, 2.5)
+      + THREE.MathUtils.smoothstep(time, 6.82, 7.8);
+    dots.forEach((dot, i) => {
+      dot.visible = typing > .015;
+      dot.scale.setScalar(typing * (.78 + .24 * Math.sin(phase * 5 - i * 1.13)));
+    });
+    const clearing = THREE.MathUtils.smoothstep(time, 6.36, 7.40);
+    lines.forEach(({bar, width}, i) => {
+      const progress = THREE.MathUtils.smoothstep(time, 2.22 + i * .42, 2.83 + i * .42) * (1 - clearing);
+      bar.visible = progress > .012;
+      bar.scale.x = progress;
+      bar.position.x = -.235 + width * progress / 2;
+    });
+    historyLight.emissiveIntensity = .23 + .76 * Math.exp(-(((time - 4.06) / .72) ** 2));
   };
 }
 
@@ -1075,7 +1119,7 @@ const definitions = {
   shop: [shop, 0xf4a481, 1.13],
   civic: [nodeCore, 0x91a6ff, 1.07],
   kindergarten: [kindergarten, 0xe0bd77, 1.13],
-  chat: [chat, 0xd2a4fc, 1.19],
+  chat: [chat, 0xd2a4fc, 1.11],
   sql: [sql, 0x6bdcbf, 1.10],
   voice: [voice, 0xffa46a, 1.13],
   agro: [fields, 0x8bd7a2, 1.06],
