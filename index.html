@@ -18,7 +18,7 @@
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/hero-atmosphere-mobile.webp" as="image" media="(max-width: 520px) and (forced-colors: none)">
   <link rel="preload" href="./assets/hero-atmosphere.webp" as="image" media="(width > 520px) and (forced-colors: none)">
-  <link rel="stylesheet" href="./styles.css?v=portfolio-84">
+  <link rel="stylesheet" href="./styles.css?v=portfolio-85">
   <script type="module" src="./site-navigation.js?v=portfolio-36"></script>
   <script type="module" src="./portfolio.js?v=portfolio-73"></script>
   <script type="module" src="./orbital.js?v=portfolio-79"></script>
@@ -748,7 +748,10 @@
         <h2 id="models-title">Модели и данные<span>.</span></h2>
       </div>
       <div class="models-intro">
-        <img class="models-art" src="./assets/models/moon-archive.webp" width="1050" height="700" loading="lazy" decoding="async" alt="">
+        <picture class="models-art">
+          <source media="(max-width: 520px) and (max-resolution: 2dppx)" srcset="./assets/models/moon-archive-mobile.webp">
+          <img src="./assets/models/moon-archive.webp" width="1050" height="700" loading="lazy" decoding="async" alt="">
+        </picture>
         <div class="models-intro-copy">
           <p class="eyebrow">Hugging Face</p>
           <h3>Модели MoonAI</h3>

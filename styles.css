@@ -542,8 +542,11 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 }
 .models-art {
   position: absolute; inset: 0 0 0 auto; width: 68%; height: 100%;
-  object-fit: cover; object-position: 85% 51%;
   mask-image: linear-gradient(90deg, transparent, #000 43%);
+}
+.models-art img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 85% 51%;
 }
 .models-intro-copy { position: relative; z-index: 1; max-width: min(100%, 36rem); padding: clamp(1.3rem, 4vw, 3rem); }
 .models-intro h3 { font: 720 clamp(1.7rem, 4vw, 3.25rem)/1.12 var(--font-text); letter-spacing: -.032em; margin: .55rem 0 .75rem; text-wrap: balance; }
