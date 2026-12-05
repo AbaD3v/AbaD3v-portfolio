@@ -119,6 +119,9 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
   mask-image: radial-gradient(ellipse at 63% 54%, #000 8%, #000c 32%, transparent 68%);
   animation: mist-drift 15s ease-in-out infinite paused;
 }
+@media (max-width: 520px) {
+  .hero-backdrop, .hero-mist { background-image: url('./assets/hero-atmosphere-mobile.webp'); }
+}
 .hero-reflection {
   position: absolute; inset: auto 1% 1% 43%; height: 23%; z-index: 1;
   background:
