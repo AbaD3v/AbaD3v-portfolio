@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js?v=portfolio-17';
+import {createInspector} from './model-inspector.js?v=portfolio-56';
 import {createMotionPreference} from './motion-preference.js?v=portfolio-14';
 
 const geometries = new Map();
@@ -1462,22 +1462,23 @@ function driftCar(root) {
 
 const definitions = {
   moon: [moon, 0xaa8fe4, 1.03],
-  neighbors: [neighbors, 0x76d5aa, 1.1],
-  dida: [keyboard, 0xcda2f0, 1.19],
+  neighbors: [neighbors, 0x76d5aa, 1.1, 97],
+  dida: [keyboard, 0xcda2f0, 1.19, 97],
   flight: [drone, 0x5dbbff, 1.1],
-  shop: [shop, 0xf4a481, 1.13],
+  shop: [shop, 0xf4a481, 1.13, 110],
   civic: [civicPipeline, 0x91a6ff, 1.05],
-  kindergarten: [kindergarten, 0xe0bd77, 1.13],
-  chat: [chat, 0xd2a4fc, 1.11],
+  kindergarten: [kindergarten, 0xe0bd77, 1.13, 95],
+  chat: [chat, 0xd2a4fc, 1.11, 98],
   sql: [sql, 0x6bdcbf, 1.10],
-  voice: [voice, 0xffa46a, 1.13],
-  agro: [fields, 0x8bd7a2, .965],
-  bilim: [book, 0xd99df2, 1.10],
+  voice: [voice, 0xffa46a, 1.13, 95],
+  agro: [fields, 0x8bd7a2, .965, 110],
+  bilim: [book, 0xd99df2, 1.10, 115],
   apex: [driftCar, 0xffaa6e, 1.02],
 };
 
 export function makeScene(name, lunarImage) {
-  const [build, accent, scale] = definitions[name];
+  // Default inspection framing leaves room for the complete animated model during rotation.
+  const [build, accent, scale, fitZoom = 100] = definitions[name];
   const scene = new THREE.Scene();
   const model = group(scene);
   model.scale.setScalar(scale);
@@ -1495,7 +1496,7 @@ export function makeScene(name, lunarImage) {
   const camera = new THREE.PerspectiveCamera(29, 660 / 420, .1, 40);
   camera.position.set(2.75, 2.02, 5.8);
   camera.lookAt(0, 0, 0);
-  return { scene, model, camera, update };
+  return { scene, model, camera, update, fitZoom };
 }
 
 function studioReflection(renderer) {

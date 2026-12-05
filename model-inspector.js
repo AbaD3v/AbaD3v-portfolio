@@ -1,4 +1,4 @@
-const initialView = {yaw: .22, pitch: .06, zoom: 1.15};
+const initialView = {yaw: .22, pitch: .06, zoom: 1};
 
 export function createInspector(dialog, draw, onStateChange) {
   if (typeof dialog?.showModal !== 'function') return null;
@@ -70,7 +70,7 @@ export function createInspector(dialog, draw, onStateChange) {
 
   function reset() {
     Object.assign(view, initialView);
-    setZoom(initialView.zoom * 100);
+    setZoom(selected?.art.fitZoom ?? initialView.zoom * 100);
   }
 
   function setZoom(value) {
