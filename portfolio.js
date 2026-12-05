@@ -64,7 +64,7 @@ function filterProjects() {
     if (!article.hidden) shown++;
   }
 
-  const label = shown < items.length ? `Найдено ${shown} из ${items.length}`
+  const label = shown < items.length ? `${shown} из ${items.length}`
     : `${shown} ${projectNoun[projectCount.select(shown)]}`;
   if (count.textContent !== label) count.textContent = label;
   filtersHideMatches = shown === 0 && terms.length > 0 && hasQueryMatch;
