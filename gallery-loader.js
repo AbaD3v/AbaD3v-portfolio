@@ -2,10 +2,30 @@ const projects = document.querySelector('#projects');
 const covers = [...document.querySelectorAll('#projects [data-model], #catalog [data-model]')];
 const canOpenModel = typeof document.querySelector('#model-inspector')?.showModal === 'function';
 const retryKey = 'abad3v:retry-model';
+let renderer;
+let latest;
+let showReloadOptions;
+let restoreCatalogLinks;
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-28');
+  const module = await import('./project-models.js?v=portfolio-30');
   try { return module.mountShowcase(projects, covers, {onDemand}); } catch { return null; }
+}
+
+function getShowcase(onDemand = false) {
+  if (!renderer) {
+    renderer = loadShowcase(onDemand);
+    renderer.then(
+      showcase => { if (!showcase) restoreCatalogLinks?.(); },
+      () => {
+        restoreCatalogLinks?.();
+        if (!canOpenModel) return;
+        if (showReloadOptions) showReloadOptions();
+        else showReloadOptions = enableOnDemand(true);
+      },
+    );
+  }
+  return renderer;
 }
 
 function reloadForModel(article) {
@@ -24,8 +44,6 @@ function takeRetryCover() {
 }
 
 function enableOnDemand(needsReload = false) {
-  let renderer;
-  let latest;
   const models = covers.map(cover => {
     const article = cover.closest('article');
     const trigger = cover.querySelector('.model-open');
@@ -33,7 +51,8 @@ function enableOnDemand(needsReload = false) {
     return {cover, article, trigger, name};
   });
 
-  function showReloadOptions() {
+  function requireReload() {
+    needsReload = true;
     for (const {trigger, name} of models) {
       trigger.removeAttribute('aria-busy');
       trigger.removeAttribute('aria-disabled');
@@ -69,11 +88,8 @@ function enableOnDemand(needsReload = false) {
 
       let showcase;
       try {
-        renderer ??= loadShowcase(true);
-        showcase = await renderer;
+        showcase = await getShowcase(true);
       } catch {
-        needsReload = true;
-        showReloadOptions();
         return;
       }
       trigger.removeAttribute('aria-busy');
@@ -92,7 +108,66 @@ function enableOnDemand(needsReload = false) {
       trigger.setAttribute('aria-disabled', 'true');
     });
   }
-  if (needsReload) showReloadOptions();
+  if (needsReload) requireReload();
+  return requireReload;
+}
+
+function enableCatalogPreview(onDemand) {
+  const restore = [];
+  for (const link of document.querySelectorAll('#project-list a[href^="#showcase-"]')) {
+    const target = document.getElementById(link.hash.slice(1));
+    const cover = target?.querySelector('[data-model]');
+    if (!cover) continue;
+    const result = link.closest('.project');
+    const name = target.querySelector('h3').textContent;
+    const originalText = link.textContent;
+    const originalLabel = link.getAttribute('aria-label');
+
+    function showLink(text) {
+      link.textContent = text;
+      link.setAttribute('aria-label', text + ' — ' + name);
+    }
+
+    function restoreLink() {
+      link.textContent = originalText;
+      if (originalLabel === null) link.removeAttribute('aria-label');
+      else link.setAttribute('aria-label', originalLabel);
+      link.removeAttribute('aria-haspopup');
+      link.removeAttribute('aria-busy');
+      link.removeEventListener('click', openPreview, true);
+    }
+
+    async function openPreview(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (navigator.onLine === false && !renderer) return;
+      event.preventDefault();
+      if (link.hasAttribute('aria-busy')) return;
+
+      const href = location.href;
+      latest = link;
+      link.setAttribute('aria-busy', 'true');
+      showLink('Загрузка 3D…');
+      let showcase;
+      try { showcase = await getShowcase(onDemand); } catch {}
+      link.removeAttribute('aria-busy');
+      if (link.hasAttribute('aria-haspopup')) showLink('Рассмотреть 3D');
+      if (latest !== link || href !== location.href || result.hidden) return;
+
+      try {
+        if (showcase?.openModel(cover, link)) return;
+      } catch {
+        // Continue to the project and its poster if the viewer cannot open.
+      }
+      restoreLink();
+      link.click();
+    }
+
+    showLink('Рассмотреть 3D');
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', openPreview, true);
+    restore.push(restoreLink);
+  }
+  return () => restore.forEach(reset => reset());
 }
 
 function observeCovers() {
@@ -122,9 +197,7 @@ function observeCovers() {
       observer.disconnect();
       window.removeEventListener('online', schedule);
       document.removeEventListener('visibilitychange', schedule);
-      loadShowcase().catch(() => {
-        if (canOpenModel) enableOnDemand(true);
-      });
+      getShowcase();
     };
     if ('requestIdleCallback' in window) requestIdleCallback(load, {timeout: 850});
     else setTimeout(load, 0);
@@ -142,12 +215,15 @@ function observeCovers() {
 
 if (projects && covers.length) {
   const retry = takeRetryCover();
-  if (retry || navigator.connection?.saveData) {
+  const onDemand = !!retry || Boolean(navigator.connection?.saveData);
+  const canObserve = 'IntersectionObserver' in window;
+  if (canOpenModel && (onDemand || canObserve)) restoreCatalogLinks = enableCatalogPreview(onDemand);
+  if (onDemand) {
     if (canOpenModel) {
-      enableOnDemand();
+      showReloadOptions = enableOnDemand();
       retry?.querySelector('.model-open').click();
     }
-  } else if ('IntersectionObserver' in window) {
+  } else if (canObserve) {
     observeCovers();
   }
 }

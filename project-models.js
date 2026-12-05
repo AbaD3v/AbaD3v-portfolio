@@ -1008,11 +1008,10 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
     return card;
   }
 
-  function openModel(cover) {
+  function openModel(cover, trigger = cover.querySelector('.model-open')) {
     if (!available || !inspector) return false;
     const card = prepareCard(cover);
     if (!card) return false;
-    const trigger = cover.querySelector('.model-open');
     const name = cover.closest('article').querySelector('h3').textContent;
     inspector.show(card, name, trigger);
     return true;
