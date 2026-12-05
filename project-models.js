@@ -116,7 +116,14 @@ function moon(root, lunarImage) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  const map = lunarImage?.naturalWidth || lunarImage?.width ? new THREE.Texture(lunarImage) : texture(512, 256, (ctx, width, height) => {
+  function photoTexture(image) {
+    const map = new THREE.Texture(image);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.needsUpdate = true;
+    return map;
+  }
+  const photoReady = lunarImage?.naturalWidth || lunarImage?.width;
+  const map = photoReady ? photoTexture(lunarImage) : texture(512, 256, (ctx, width, height) => {
     const base = ctx.createImageData(width, height);
     for (let i = 0; i < base.data.length; i += 4) {
       const x = (i / 4) % width, y = Math.floor(i / (4 * width));
@@ -139,17 +146,18 @@ function moon(root, lunarImage) {
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
   });
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.needsUpdate = true;
-  if (lunarImage && !lunarImage.complete && !lunarImage.width) {
-    lunarImage.addEventListener('load', () => {
-      map.image = lunarImage;
-      map.needsUpdate = true;
-    }, {once: true});
-  }
   const moonRadius = .89;
   const planet = place(root, new THREE.SphereGeometry(moonRadius, 80, 52),
     surface(0xf9e8e0, {map, bumpMap: map, bumpScale: .08, roughness: .85, metalness: .025}));
+  if (lunarImage && !photoReady) {
+    lunarImage.addEventListener('load', () => {
+      // Three.js allocates fixed-size GPU storage on the first upload.
+      const photo = photoTexture(lunarImage);
+      planet.material.map = photo;
+      planet.material.bumpMap = photo;
+      map.dispose();
+    }, {once: true});
+  }
   const orbits = group(root);
   const gold = neon(0xffbd94), violet = neon(0xa6a6ff);
   const alloy = surface(0xbd9576, {metalness: .72, roughness: .28});
