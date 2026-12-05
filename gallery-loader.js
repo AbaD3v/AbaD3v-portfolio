@@ -4,7 +4,7 @@ const canOpenModel = typeof document.querySelector('#model-inspector')?.showModa
 const retryKey = 'abad3v:retry-model';
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-27');
+  const module = await import('./project-models.js?v=portfolio-28');
   try { return module.mountShowcase(projects, covers, {onDemand}); } catch { return null; }
 }
 

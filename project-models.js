@@ -306,20 +306,46 @@ function drone(root) {
     for (let i = 0; i < 3; i++) block(top, .10, .015, .008, dark, x, .125 - i * .065, .167);
     block(top, .038, .15, .011, orange, x, -.29, .172);
   }
-  const cameraHead = group(chassis, 0, -.12, .51);
+  const cameraHead = group(chassis, 0, -.067, .51);
   bevel(cameraHead, .35, .27, .19, .055, dark);
   const lens = cylinder(cameraHead, .102, .095, aluminum, 0, -.015, .112);
   lens.rotation.x = Math.PI / 2;
   const iris = globe(cameraHead, .075, surface(0x354fb2, {metalness:.45, roughness:.13}), 0, -.015, .165);
   iris.scale.z = .36;
   ring(cameraHead, .075, .010, blue, 0, -.015, .165);
+
+  const parcel = group(chassis, 0, -.319, .096);
+  const cardboard = surface(0xc38d52, {roughness: .86, metalness: 0});
+  bevel(parcel, .51, .22, .38, .025, cardboard);
+  for (const x of [-.16, .16]) {
+    block(parcel, .048, .30, .47, dark, x);
+    strut(chassis, [x, -.105, .096], [x, -.20, .096], .023, aluminum);
+  }
+  const parcelLabel = texture(128, 72, (ctx, width, height) => {
+    ctx.fillStyle = '#fff0d9';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#232939';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('Q’fly', 9, 31);
+    for (const [x, bar] of [[11, 3], [17, 5], [26, 2], [31, 4], [40, 3], [48, 6], [58, 2], [65, 5]]) {
+      ctx.fillRect(x, 43, bar, 19);
+    }
+    ctx.fillRect(93, 12, 23, 3);
+    ctx.fillRect(111, 12, 4, 19);
+  });
+  const labelMaterial = surface(0xffffff, {map: parcelLabel, roughness: .91});
+  const labelFace = new THREE.PlaneGeometry(.208, .117);
+  place(parcel, labelFace, labelMaterial, 0, 0, .233);
+  place(parcel, labelFace, labelMaterial, .298, 0, 0).rotation.y = Math.PI / 2;
+
   for (const side of [-1, 1]) {
     const x = side * .295;
-    strut(chassis, [x, -.08, -.35], [x, -.245, -.28], .029, dark);
-    strut(chassis, [x, -.08, .23], [x, -.245, .30], .029, dark);
-    strut(chassis, [x, -.245, -.35], [x, -.245, .375], .029, aluminum);
-    block(chassis, .088, .035, .14, dark, x, -.25, -.27);
-    block(chassis, .088, .035, .14, dark, x, -.25, .30);
+    const foot = side * .348;
+    strut(chassis, [x, -.08, -.35], [foot, -.458, -.28], .029, dark);
+    strut(chassis, [x, -.08, .23], [foot, -.458, .30], .029, dark);
+    strut(chassis, [foot, -.458, -.35], [foot, -.458, .375], .029, aluminum);
+    block(chassis, .088, .035, .14, dark, foot, -.464, -.27);
+    block(chassis, .088, .035, .14, dark, foot, -.464, .30);
   }
   const rotors = [];
   for (const x of [-.9, .9]) {
