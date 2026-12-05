@@ -6,7 +6,7 @@ const vertexSource = `
   attribute vec3 point;
   attribute vec3 detail;
   uniform vec2 fit;
-  uniform vec2 viewpoint;
+  uniform vec4 orientation;
   uniform float time;
   varying mediump vec4 light;
 
@@ -17,11 +17,10 @@ const vertexSource = `
     vec3 p = point;
     p.xy = mat2(c, s, -s, c) * p.xy;
 
-    vec2 tilt = vec2(0.377, -0.168) + vec2(viewpoint.y * 0.32, viewpoint.x * 0.36);
-    vec2 cosine = cos(tilt);
-    vec2 sine = sin(tilt);
-    p.yz = mat2(cosine.x, sine.x, -sine.x, cosine.x) * p.yz;
-    p.xz = mat2(cosine.y, sine.y, -sine.y, cosine.y) * p.xz;
+    vec2 pitch = orientation.xy;
+    vec2 yaw = orientation.zw;
+    p.yz = mat2(pitch.x, pitch.y, -pitch.y, pitch.x) * p.yz;
+    p.xz = mat2(yaw.x, yaw.y, -yaw.y, yaw.x) * p.xz;
 
     float w = 1.0 - 0.18 * p.z;
     gl_Position = vec4(p.xy * fit, 0.0, w);
@@ -317,14 +316,14 @@ function createAtmosphere(gl) {
     gl.disableVertexAttribArray(attribute);
   }
 
-  function draw(elapsed, width, height, view) {
+  function draw(cycle, width, height, view) {
     gl.disable(gl.BLEND);
     if (reduced) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
       gl.viewport(0, 0, targetWidth, targetHeight);
     }
     gl.useProgram(program);
-    gl.uniform1f(phase, (elapsed % 16) * turn / 16);
+    gl.uniform1f(phase, cycle);
     gl.uniform1f(aspect, width / height);
     gl.uniform2f(viewpoint, view.x, view.y);
     drawTriangle(corner);
@@ -358,7 +357,7 @@ function createPortal(canvas) {
   const detail = gl.getAttribLocation(program, 'detail');
   const fit = gl.getUniformLocation(program, 'fit');
   const time = gl.getUniformLocation(program, 'time');
-  const viewpoint = gl.getUniformLocation(program, 'viewpoint');
+  const orientation = gl.getUniformLocation(program, 'orientation');
   const atmosphere = createAtmosphere(gl);
   let scale = 1;
 
@@ -367,7 +366,10 @@ function createPortal(canvas) {
 
   function draw(elapsed, view) {
     const { width, height } = canvas;
-    if (atmosphere) atmosphere.draw(elapsed, width, height, view);
+    const phase = (elapsed % 16) * turn / 16;
+    const pitch = .54 + .24 * Math.sin(phase) + view.y * .32;
+    const yaw = -.25 + .29 * Math.cos(phase + .7) + view.x * .36;
+    if (atmosphere) atmosphere.draw(phase, width, height, view);
     else gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.useProgram(program);
@@ -378,7 +380,7 @@ function createPortal(canvas) {
     gl.vertexAttribPointer(point, 3, gl.FLOAT, false, 24, 0);
     gl.vertexAttribPointer(detail, 3, gl.FLOAT, false, 24, 12);
     gl.uniform2f(fit, scale / width, scale / height);
-    gl.uniform2f(viewpoint, view.x, view.y);
+    gl.uniform4f(orientation, Math.cos(pitch), Math.sin(pitch), Math.cos(yaw), Math.sin(yaw));
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.LINES, 0, vertices.length / 6);
     gl.disableVertexAttribArray(point);
