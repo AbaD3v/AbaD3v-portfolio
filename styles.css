@@ -134,7 +134,8 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
 }
 .hero-art.is-moving .hero-backdrop,
 .hero-art.is-moving .hero-mist,
-.hero-art.is-moving .hero-reflection { animation-play-state: running; }
+.hero-art.is-moving .hero-reflection,
+.hero-art.is-moving:not(.is-rendered)::before { animation-play-state: running; }
 .hero-art.has-atmosphere .hero-mist,
 .hero-art.has-atmosphere .hero-reflection { visibility: hidden; }
 @keyframes backdrop-drift {
@@ -152,11 +153,19 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
   28% { transform: translate3d(2%, 6%, 0) scaleX(.85); opacity: .83; }
   65% { transform: translate3d(-3%, 10%, 0) scaleX(1.07); opacity: .58; }
 }
+@keyframes portal-poster-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  34% { transform: translate3d(.8%, -1.3%, 0) rotate(2deg) scale(1.024); }
+  68% { transform: translate3d(-.7%, .85%, 0) rotate(-1.6deg) scale(1.016); }
+}
 .hero-glow, .orbital-canvas, .hero-art::before { position: absolute; inset: 0 0 0 33%; width: 67%; height: 100%; }
 .hero-glow { z-index: 1; background: radial-gradient(ellipse at 50% 51%, transparent 24%, #f276293b 44%, transparent 67%); }
 .hero-art::before, .orbital-canvas { z-index: 2; filter: drop-shadow(0 0 8px #ff633fd0); }
 .hero-art.has-atmosphere .orbital-canvas { filter: drop-shadow(0 0 6px #ff633f70); }
-.hero-art::before { content: ''; background: center / contain no-repeat url('./assets/portal-static.webp'); }
+.hero-art::before {
+  content: ''; background: center / contain no-repeat url('./assets/portal-static.webp');
+  animation: portal-poster-drift 18s ease-in-out infinite paused;
+}
 @media (max-width: 520px) and (max-resolution: 2dppx) {
   .hero-art::before { background-image: url('./assets/portal-static-mobile.webp'); }
 }
