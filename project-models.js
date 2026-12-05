@@ -570,10 +570,18 @@ function voice(root) {
   const gold = neon(0xffa976), cream = neon(0xffd4a0);
   const gunmetal = surface(0x3e2e32,{metalness:.52,roughness:.34});
   const copper = surface(0xb97857,{metalness:.72,roughness:.26});
-  const pedestal = bevel(root, 2.56, .69, .10, .14, gunmetal, 0, -.55, -.12);
+  const inset = surface(0x271d22,{metalness:.36,roughness:.4});
+  const pedestal = bevel(root, 2.56, .83, .10, .14, gunmetal, 0, -.55, -.08);
   pedestal.rotation.x = -Math.PI / 2;
-  const stand = group(root, -.35, -.51, .16);
-  cylinder(stand,.273,.066,copper,0,.039);
+  const trim = place(root, pedestal.geometry, copper, 0, -.509, -.08);
+  trim.rotation.x = pedestal.rotation.x;
+  trim.scale.set(.973, .916, .18);
+  const deck = place(root, pedestal.geometry, inset, 0, -.498, -.08);
+  deck.rotation.x = pedestal.rotation.x;
+  deck.scale.set(.957, .867, .21);
+  const stand = group(root, -.73, -.489, .042);
+  cylinder(stand,.244,.048,copper,0,.023);
+  cylinder(stand,.205,.027,gunmetal,0,.055);
   cylinder(stand,.076,.26,gunmetal,0,.177);
   const mic = group(stand,0,.69,0);
   place(mic,new THREE.CapsuleGeometry(.208,.52,8,24),copper);
@@ -586,24 +594,52 @@ function voice(root) {
   for (const x of [-.105, -.052, .052, .105]) {
     strut(mic, [x, -.23, .178], [x, .23, .178], .007, copper);
   }
-  for (const x of [-.259,.259]) {
-    strut(stand,[x,.26,0],[x,.71,0],.028,copper);
-    globe(stand,.052,cream,x,.719,0);
+  for (const side of [-1, 1]) {
+    const x = side * .259;
+    strut(stand,[x,.26,0],[x,.69,0],.028,copper);
+    strut(stand,[side*.18,.69,0],[side*.288,.69,0],.045,copper);
+    strut(stand,[side*.278,.69,0],[side*.298,.69,0],.030,gunmetal);
     strut(stand,[0,.245,0],[x,.26,0],.027,copper);
   }
-  block(mic,.042,.105,.018,gold,0,-.264,.192);
+  const light = gold.clone();
+  block(mic,.037,.063,.015,light,0,-.281,.192);
+
+  const dock = bevel(root, 1.49, .33, .055, .077, gunmetal, .46, -.455, -.15);
+  dock.rotation.x = -Math.PI / 2;
+  const rail = bevel(root, 1.36, .048, .016, .024, copper, .46, -.423, -.15);
+  rail.rotation.x = -Math.PI / 2;
+  const meter = place(root, rail.geometry, inset, .46, -.47, .193);
+  meter.rotation.x = rail.rotation.x;
+  meter.scale.set(.47, .77, 1.625);
+  const signal = block(root,.60,.009,.017,light,.46,-.448,.193);
+  cylinder(root,.058,.065,copper,.962,-.454,.176);
+  cylinder(root,.046,.012,gunmetal,.962,-.417,.176);
+  block(root,.008,.004,.027,cream,.962,-.409,.168);
+
+  const barRadius = .028;
+  const barBase = -.4115;
   const bars = [];
   for (let i = 0; i < 9; i++) {
-    const x = -.92 + i * .24;
-    const height = .14 + Math.cos((i - 4) * .31) ** 2 * (.54 + Math.cos(i * 2.3) * .15);
-    const capsule = place(root, new THREE.CapsuleGeometry(.041,height,5,12),i % 3 === 0 ? cream : gold,x,.04,-.43);
-    bars.push({capsule, height});
+    const x = -.18 + i * .16;
+    const height = .22 + Math.cos((i - 4) * .29) ** 2 * .65;
+    const material = (i % 3 === 1 ? cream : gold).clone();
+    const capsule = place(root, new THREE.CapsuleGeometry(barRadius,height,5,12),material,x,0,-.15);
+    bars.push({capsule, height: height + 2 * barRadius});
   }
   return t => {
-    mic.rotation.x = -.12 + Math.sin(t * 1.25) * .13;
-    bars.forEach(({capsule,height},i) => {
-      capsule.scale.y = .49 + (1 + Math.sin(t * 4.5 - i * .85)) * .31;
-      capsule.position.y = -.41 + height * capsule.scale.y * .53;
+    const phase = t * 2 * Math.PI / 5.6;
+    const phrase = .12 + .88 * (.5 + .5 * Math.cos(phase - .46)) ** 2;
+    mic.rotation.x = -.11 + Math.sin(phase) * .12;
+    light.emissiveIntensity = .12 + phrase * .94;
+    signal.scale.x = .09 + phrase * .91;
+    signal.position.x = .16 + .3 * signal.scale.x;
+    bars.forEach(({capsule, height}, i) => {
+      const wave = .61 + .27 * Math.sin(phase * 3 - i * .56 + 2)
+        + .12 * Math.sin(phase * 6 - i * .91);
+      const level = .13 + .87 * phrase * wave;
+      capsule.scale.y = level;
+      capsule.position.y = barBase + height * level * .5;
+      capsule.material.emissiveIntensity = .16 + level * 1.25;
     });
   };
 }
