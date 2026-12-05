@@ -705,17 +705,46 @@ function carSection(parent, width, profile, material) {
 }
 
 function driftCar(root) {
-  const street = surface(0x282b39), paint = surface(0xc4bfbc), tire = surface(0x23222b);
+  const stage = group(root, 0, .42);
+  const street = surface(0x343644, {roughness: .86, metalness: .06});
+  const paint = surface(0xc4bfbc), tire = surface(0x23222b);
   const body = surface(0xe16a36, {metalness: .57, roughness: .24});
   const steel = surface(0xb8bfd7, {metalness: .72, roughness: .26});
   const window = surface(0x314d76, {metalness: .42, roughness: .19});
   const ice = neon(0xafedff), red = neon(0xff7364);
 
-  const road = bevel(root, 1.84, 2.55, .12, .14, street, 0, -.607);
+  const road = bevel(stage, 1.84, 2.55, .12, .14, street, 0, -.607);
   road.rotation.x = -Math.PI / 2;
-  for (let i = -2; i <= 2; i++) block(root, .031, .013, .19, paint, -.67, -.537, i * .43);
+  const markings = texture(320, 448, (ctx, width, height) => {
+    ctx.strokeStyle = '#131722bd';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = width * .038;
+    for (const offset of [0, width * .23]) {
+      ctx.beginPath();
+      ctx.moveTo(width * .26 + offset, height * .89);
+      ctx.bezierCurveTo(width * .60 + offset, height * .58,
+        width * .09 + offset, height * .32, width * .39 + offset, height * .11);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#dfd5c6';
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = width * .023;
+    ctx.setLineDash([height * .081, height * .053]);
+    ctx.beginPath();
+    ctx.moveTo(width * .08, height * .12);
+    ctx.lineTo(width * .08, height * .88);
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? '#d68a61' : '#e9ded0';
+      ctx.fillRect(width * .89, height * (.12 + i * .065), width * .091, height * .065);
+    }
+  });
+  markings.anisotropy = 4;
+  const track = place(stage, new THREE.PlaneGeometry(1.75, 2.44),
+    surface(0xffffff, {map: markings, transparent: true, depthWrite: false, roughness: .9}), 0, -.517);
+  track.rotation.x = -Math.PI / 2;
 
-  const car = group(root, .06, 0, 0);
+  const car = group(stage, .06, 0, 0);
   carSection(car, .91, [[-1.04,-.32],[1.01,-.32],[1.075,-.23],[.985,-.055],[-.945,-.023],[-1.075,-.14]], body);
   carSection(car, .727, [[-.72,-.052],[.676,-.068],[.34,.235],[-.37,.265]], window);
   bevel(car, .64, .074, .68, .034, body, 0, .245, -.069);
@@ -729,6 +758,8 @@ function driftCar(root) {
   }
   bevel(car, 1.015, .041, .17, .019, body, 0, .106, -.909);
   bevel(car, .377, .073, .038, .023, tire, 0, -.226, 1.064);
+  for (let i = -1; i <= 1; i++) block(car, .27, .006, .012, steel, 0, -.224 + i * .014, 1.088);
+  bevel(car, .23, .059, .016, .011, paint, 0, -.212, -1.1);
 
   const wheels = [];
   for (const x of [-.465,.465]) {
