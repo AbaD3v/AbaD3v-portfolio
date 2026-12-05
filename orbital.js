@@ -62,6 +62,7 @@ const atmosphereFragmentSource = `
   uniform float phase;
   uniform float aspect;
   uniform vec2 viewpoint;
+  uniform vec2 tilt;
 
   float hash(vec2 p) {
     vec3 h = fract(vec3(p.xyx) * 0.1031);
@@ -99,8 +100,13 @@ const atmosphereFragmentSource = `
     float fog = smoothstep(0.31, 0.73, density) * (0.38 * plume + 0.31 * upper);
     fog *= edge * smoothstep(0.14, 0.25, p.y) * smoothstep(0.0, 0.17, 1.0 - p.y);
     vec3 smokeColor = mix(vec3(0.33, 0.065, 0.035), vec3(1.0, 0.39, 0.14), density);
+    vec4 smoke = vec4(smokeColor * fog, fog);
 
     // Broken ripples spread across the floor and catch the light from the portal.
+    if (p.y <= 0.012 || p.y >= 0.25) {
+      gl_FragColor = smoke;
+      return;
+    }
     float floorY = p.y + 0.013 * sin(p.x * 12.0 + phase);
     float floorMask = smoothstep(0.012, 0.045, p.y) * (1.0 - smoothstep(0.15, 0.25, p.y));
     float spread = mix(1.0, 0.44, smoothstep(0.02, 0.19, p.y));
@@ -110,10 +116,16 @@ const atmosphereFragmentSource = `
     float ripple = sin(floorY * 177.0 + phase * 3.0 + breaks * 2.6);
     float glint = smoothstep(0.55, 0.96, ripple) * smoothstep(0.28, 0.76, breaks);
     float pulse = 0.68 + 0.19 * sin(phase * 2.0 + p.x * 8.0) + 0.11 * wind.y;
-    float shine = edge * floorMask * flood * pulse * (0.14 + 0.53 * glint);
+    float rippleLight = flood * pulse * (0.14 + 0.53 * glint);
+    // The portal's tilt shifts and compresses its broken reflection on the floor.
+    vec2 reflected = vec2((p.x + 0.21 * tilt.y) * 1.15, floorY - 0.124);
+    reflected.y = (reflected.y + 0.07 * tilt.y * reflected.x) * (7.5 + 4.5 * tilt.x);
+    float reflectedDistance = dot(reflected, reflected);
+    float reflectedRim = 1.0 - smoothstep(0.025, 0.15, abs(reflectedDistance - 0.23));
+    float rimLight = reflectedRim * (0.09 + 0.26 * glint);
+    float shine = edge * floorMask * (rippleLight + rimLight * (1.0 - rippleLight));
     vec3 lightColor = mix(vec3(0.91, 0.19, 0.045), vec3(1.0, 0.67, 0.32), glint);
 
-    vec4 smoke = vec4(smokeColor * fog, fog);
     gl_FragColor = vec4(lightColor * shine, shine) + smoke * (1.0 - shine);
   }
 `;
@@ -271,6 +283,7 @@ function createAtmosphere(gl) {
   const phase = gl.getUniformLocation(program, 'phase');
   const aspect = gl.getUniformLocation(program, 'aspect');
   const viewpoint = gl.getUniformLocation(program, 'viewpoint');
+  const tilt = gl.getUniformLocation(program, 'tilt');
   let target;
   let targetWidth = 0;
   let targetHeight = 0;
@@ -316,7 +329,7 @@ function createAtmosphere(gl) {
     gl.disableVertexAttribArray(attribute);
   }
 
-  function draw(cycle, width, height, view) {
+  function draw(cycle, width, height, view, pitch, yaw) {
     gl.disable(gl.BLEND);
     if (reduced) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
@@ -326,6 +339,7 @@ function createAtmosphere(gl) {
     gl.uniform1f(phase, cycle);
     gl.uniform1f(aspect, width / height);
     gl.uniform2f(viewpoint, view.x, view.y);
+    gl.uniform2f(tilt, pitch, yaw);
     drawTriangle(corner);
     if (!reduced) return;
 
@@ -369,7 +383,7 @@ function createPortal(canvas) {
     const phase = (elapsed % 16) * turn / 16;
     const pitch = .54 + .24 * Math.sin(phase) + view.y * .32;
     const yaw = -.25 + .29 * Math.cos(phase + .7) + view.x * .36;
-    if (atmosphere) atmosphere.draw(phase, width, height, view);
+    if (atmosphere) atmosphere.draw(phase, width, height, view, pitch, yaw);
     else gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.useProgram(program);
