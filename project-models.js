@@ -352,6 +352,15 @@ function keyboard(root) {
   bevel(body, 2.28, 1.5, .20, .15, surface(0x3a2d46, {metalness: .55, roughness: .30}));
   bevel(body, 2.15, 1.35, .030, .105, surface(0x1d1928), 0, 0, .116);
   const ink = surface(0x3a263e), silver = surface(0xbdb7cd, {metalness: .67});
+  const base = surface(0x27202f, {roughness: .72});
+  const rubber = surface(0x17131b, {metalness: 0, roughness: .84});
+  bevel(body, 2.11, 1.33, .032, .12, base, 0, 0, -.14);
+  for (const x of [-.75, .75]) {
+    for (const y of [-.46, .46]) bevel(body, .26, .19, .03, .045, rubber, x, y, -.165);
+    cylinder(body, .034, .018, base, x, .787, -.012);
+  }
+  block(body, .28, .025, .077, silver, -.41, .789, -.012);
+  block(body, .192, .01, .032, rubber, -.41, .806, -.012);
   const led = neon(0xf6a678);
   const colors = [surface(0xdecbe3), surface(0xffbd84), surface(0x977eb6)];
   const letters = ['Q','W','E','R','A','S','D','F','Z','X','C','V'];
