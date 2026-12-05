@@ -7,6 +7,7 @@ export function createInspector(dialog, draw, onStateChange) {
   const canvas = dialog.querySelector('canvas');
   const context = canvas.getContext('2d');
   if (!context) return null;
+  const maxWidth = canvas.width;
 
   const zoom = dialog.querySelector('input[type="range"]');
   const zoomReadout = dialog.querySelector('output');
@@ -21,6 +22,24 @@ export function createInspector(dialog, draw, onStateChange) {
 
   function paint() {
     if (selected && dialog.open) draw(selected.art, context, canvas.width, canvas.height, time, view);
+  }
+
+  function resize() {
+    if (!dialog.open) return;
+    const {width, height} = canvas.getBoundingClientRect();
+    const visibleWidth = Math.min(width, height * 11 / 7);
+    const density = Math.min(window.devicePixelRatio || 1, 1.5);
+    const grid = Math.floor(Math.min(visibleWidth * density, maxWidth) / 11);
+    if (grid > 0 && canvas.width !== grid * 11) {
+      canvas.width = grid * 11;
+      canvas.height = grid * 7;
+    }
+    paint();
+  }
+
+  if ('ResizeObserver' in window) {
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(canvas);
   }
 
   function setPlaying(value) {
@@ -141,7 +160,7 @@ export function createInspector(dialog, draw, onStateChange) {
       reset();
       dialog.showModal();
       setPlaying(false);
-      paint();
+      resize();
     },
     advance(elapsed) {
       if (!playing) return;

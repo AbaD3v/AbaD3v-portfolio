@@ -4,7 +4,7 @@ if ('IntersectionObserver' in window) {
     observer.disconnect();
     const load = () => {
       // Poster images remain available if the 3D renderer cannot load.
-      import('./project-models.js?v=portfolio-8').catch(() => {});
+      import('./project-models.js?v=portfolio-11').catch(() => {});
     };
     if ('requestIdleCallback' in window) requestIdleCallback(load, {timeout: 850});
     else setTimeout(load, 0);

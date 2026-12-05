@@ -309,6 +309,7 @@ function mountHero(art) {
   const hero = art.parentElement;
   const canvas = art.querySelector('canvas');
   const toggle = hero.querySelector('.orbital-toggle');
+  const inspector = document.querySelector('.model-inspector');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const watchVisibility = 'IntersectionObserver' in window;
   let paused = motion.matches;
@@ -332,7 +333,7 @@ function mountHero(art) {
   }
 
   function sync() {
-    const moving = !paused && visible && !document.hidden;
+    const moving = !paused && visible && !document.hidden && !inspector?.open;
     art.classList.toggle('is-moving', moving);
     toggle.classList.toggle('is-paused', paused);
     toggle.setAttribute('aria-label', paused ? 'Запустить анимацию первого экрана' : 'Приостановить анимацию первого экрана');
@@ -378,6 +379,10 @@ function mountHero(art) {
     viewObserver.observe(art);
   }
   document.addEventListener('visibilitychange', sync);
+  if (inspector) {
+    const dialogObserver = new MutationObserver(sync);
+    dialogObserver.observe(inspector, {attributes: true, attributeFilter: ['open']});
+  }
   motion.addEventListener?.('change', event => {
     paused = event.matches;
     sync();

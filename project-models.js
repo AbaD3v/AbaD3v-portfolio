@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js?v=portfolio-8';
+import {createInspector} from './model-inspector.js?v=portfolio-11';
 
 function surface(color, options = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: .47, metalness: .15, ...options });
