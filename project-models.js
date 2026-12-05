@@ -147,43 +147,87 @@ function moon(root, lunarImage) {
       map.needsUpdate = true;
     }, {once: true});
   }
-  const planet = place(root, new THREE.SphereGeometry(.89, 80, 52),
+  const moonRadius = .89;
+  const planet = place(root, new THREE.SphereGeometry(moonRadius, 80, 52),
     surface(0xf9e8e0, {map, bumpMap: map, bumpScale: .08, roughness: .85, metalness: .025}));
   const orbits = group(root);
   const gold = neon(0xffbd94), violet = neon(0xa6a6ff);
   const alloy = surface(0xbd9576, {metalness: .72, roughness: .28});
   const solar = surface(0x495fb6, {metalness: .35, roughness: .25});
-  const path = ring(orbits, 1.36, .009, gold);
+  const orbitRadius = 1.32;
+  const outerRadius = 1.50;
+  const path = ring(orbits, orbitRadius, .009, gold);
   path.rotation.x = 1.17;
   const outer = group(orbits);
   outer.rotation.set(1.39, .17, .26);
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4;
-    arc(outer, 1.56, .010, angle + .09, .53, i % 3 === 0 ? gold : violet);
-    arc(outer, 1.48, .006, angle + .62, .116, violet);
+    arc(outer, outerRadius, .010, angle + .09, .53, i % 3 === 0 ? gold : violet);
+    arc(outer, outerRadius - .075, .006, angle + .62, .116, violet);
   }
   const satellite = group(path);
   bevel(satellite, .19, .147, .15, .025, alloy);
   block(satellite, .51, .03, .022, alloy);
   for (const side of [-1, 1]) {
     bevel(satellite, .19, .115, .028, .012, solar, side * .202);
-    for (const seam of [.167, .225]) block(satellite, .005, .106, .008, gold, side * seam, 0, .025);
-    block(satellite, .186, .004, .008, gold, side * .202, 0, .025);
+    for (const face of [-.025, .025]) {
+      for (const seam of [.167, .225]) block(satellite, .005, .106, .008, gold, side * seam, 0, face);
+      block(satellite, .186, .004, .008, gold, side * .202, 0, face);
+    }
   }
   strut(satellite, [0, .054, .043], [.033, .136, .098], .009, alloy);
   globe(satellite, .02, violet, .033, .136, .098);
-  const antenna = ring(satellite, .07, .012, alloy, 0, 0, .085);
-  antenna.rotation.y = .34;
-  globe(satellite, .021, gold, 0, 0, .11);
+  const dish = new THREE.LatheGeometry([
+    new THREE.Vector2(0, -.021),
+    new THREE.Vector2(.028, -.016),
+    new THREE.Vector2(.055, .001),
+    new THREE.Vector2(.078, .021),
+  ], 32);
+  place(satellite, dish, surface(0xe7c2a1, {metalness: .63, side: THREE.DoubleSide}), 0, 0, .132).rotation.x = Math.PI / 2;
+  ring(satellite, .078, .008, alloy, 0, 0, .153);
+  globe(satellite, .018, gold, 0, 0, .162);
+
+  const linkStart = .18;
+  const linkEnd = orbitRadius - moonRadius - .021;
+  const linkMaterial = new THREE.MeshBasicMaterial({color: 0x8de8ff, transparent: true, depthWrite: false});
+  const link = place(satellite, new THREE.CylinderGeometry(.018, .005, linkEnd - linkStart, 12),
+    linkMaterial, 0, 0, (linkStart + linkEnd) / 2);
+  link.rotation.x = Math.PI / 2;
+  const packet = globe(satellite, .024, neon(0xc4f8ff), 0, 0, linkStart);
+  const echoMaterial = new THREE.MeshBasicMaterial({color: 0xa5deff, transparent: true, depthWrite: false});
+  const echo = ring(satellite, .077, .006, echoMaterial, 0, 0, linkEnd);
   const far = place(outer, new THREE.OctahedronGeometry(.061), violet);
+  const tangent = new THREE.Vector3();
+  const inward = new THREE.Vector3();
+  const normal = new THREE.Vector3(0, 0, -1);
+  const attitude = new THREE.Matrix4();
   return t => {
-    planet.rotation.y = 1.28 + t * .14;
-    orbits.rotation.y = t * .11;
-    const angle = t * .77 + .25;
-    satellite.position.set(Math.cos(angle) * 1.36, Math.sin(angle) * 1.36, 0);
-    satellite.rotation.set(-.28, .22 + t * .24, angle + Math.PI / 2);
-    far.position.set(Math.cos(-t * .57 + 2) * 1.56, Math.sin(-t * .57 + 2) * 1.56, 0);
-    far.rotation.z = t * 1.12;
+    const time = t % 36;
+    const phase = time * Math.PI * 2 / 36;
+    planet.rotation.y = 1.28 + phase;
+    orbits.rotation.y = phase;
+    const angle = 4 * phase + .25;
+    const x = Math.cos(angle), y = Math.sin(angle);
+    satellite.position.set(x * orbitRadius, y * orbitRadius, 0);
+    tangent.set(-y, x, 0);
+    inward.set(-x, -y, 0);
+    satellite.quaternion.setFromRotationMatrix(attitude.makeBasis(tangent, normal, inward));
+
+    const transmission = time / 3 % 1;
+    const intensity = Math.sin(Math.PI * transmission) ** 2;
+    const progress = THREE.MathUtils.smoothstep(transmission, .07, .93);
+    packet.position.z = linkStart + (linkEnd - linkStart) * progress;
+    packet.scale.setScalar(.23 + .77 * intensity);
+    packet.visible = intensity > .015;
+    linkMaterial.opacity = .12 + .29 * intensity;
+    const arriving = Math.sin(Math.PI * THREE.MathUtils.smoothstep(transmission, .63, 1)) ** 2;
+    echo.scale.setScalar(.56 + .72 * arriving);
+    echoMaterial.opacity = .68 * arriving;
+    echo.visible = arriving > .015;
+
+    const farAngle = -3 * phase + 2;
+    far.position.set(Math.cos(farAngle) * outerRadius, Math.sin(farAngle) * outerRadius, 0);
+    far.rotation.z = phase * 6;
   };
 }
 
