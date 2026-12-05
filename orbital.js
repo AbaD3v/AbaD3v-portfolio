@@ -409,7 +409,8 @@ function mountHero(art) {
   const motion = createMotionPreference('portal');
   const watchVisibility = 'IntersectionObserver' in window;
   const canResize = 'ResizeObserver' in window;
-  let visible = !watchVisibility;
+  let artVisible = !watchVisibility;
+  let canvasVisible = !watchVisibility;
   let portal = null;
   let attempted = !canResize;
   let sizeObserver;
@@ -438,17 +439,18 @@ function mountHero(art) {
 
   function sync() {
     const paused = motion.paused;
-    const inView = visible && !document.hidden && !inspector?.open;
-    const moving = !paused && inView;
-    art.classList.toggle('is-moving', moving);
+    const canDisplay = !document.hidden && !inspector?.open;
+    const portalVisible = canvasVisible && canDisplay;
+    art.classList.toggle('is-moving', !paused && artVisible && canDisplay);
+    art.classList.toggle('has-atmosphere', canvasVisible && Boolean(portal?.hasAtmosphere));
     toggle.classList.toggle('is-paused', paused);
     toggle.setAttribute('aria-pressed', String(!paused));
     toggle.title = paused ? 'Запустить анимацию первого экрана' : 'Приостановить анимацию первого экрана';
-    if (inView && portal && resizePending) {
+    if (portalVisible && portal && resizePending) {
       resizePending = false;
       portal.resize(elapsed, view);
     }
-    if (moving && (portal || !attempted)) {
+    if (!paused && portalVisible && (portal || !attempted)) {
       if (!frame) frame = requestAnimationFrame(animate);
     } else {
       cancelAnimationFrame(frame);
@@ -465,7 +467,7 @@ function mountHero(art) {
       resizePending = true;
       sync();
     });
-    sizeObserver.observe(art);
+    sizeObserver.observe(canvas);
     resizePending = false;
     portal.resize(elapsed, view);
     art.classList.add('is-rendered');
@@ -494,11 +496,15 @@ function mountHero(art) {
     target.x = target.y = 0;
   });
   if (watchVisibility) {
-    const viewObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const viewObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === canvas) canvasVisible = entry.isIntersecting;
+        else artVisible = entry.isIntersecting;
+      }
       sync();
     });
     viewObserver.observe(art);
+    viewObserver.observe(canvas);
   }
   document.addEventListener('visibilitychange', sync);
   if (inspector) {
