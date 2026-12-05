@@ -43,11 +43,21 @@ const fragmentSource = `
 
 const atmosphereVertexSource = `
   attribute vec2 corner;
+  uniform float aspect;
+  uniform vec2 viewpoint;
+  uniform mediump vec2 tilt;
   varying mediump vec2 uv;
+  varying mediump vec3 smokeCoordinates;
 
   void main() {
     uv = corner * 0.5 + 0.5;
     gl_Position = vec4(corner, 0.0, 1.0);
+
+    // The triangle interpolates the smoke coordinates as the portal tilts.
+    vec2 p = vec2((uv.x - 0.50 + viewpoint.x * 0.075) * min(aspect, 1.9), uv.y);
+    vec2 wake = p + vec2(-0.48 * tilt.y * (p.y - 0.52), 0.18 * (tilt.x - 0.54) * p.x);
+    vec2 stream = vec2(wake.x * 2.8, (wake.y - wake.x * 0.24) * 7.5);
+    smokeCoordinates = vec3(stream, p.x);
   }
 `;
 
@@ -59,10 +69,9 @@ const atmosphereFragmentSource = `
   #endif
 
   varying mediump vec2 uv;
+  varying mediump vec3 smokeCoordinates;
   uniform float phase;
-  uniform float aspect;
-  uniform vec2 viewpoint;
-  uniform vec2 tilt;
+  uniform mediump vec2 tilt;
 
   float hash(vec2 p) {
     vec3 h = fract(vec3(p.xyx) * 0.1031);
@@ -86,11 +95,11 @@ const atmosphereFragmentSource = `
 
   void main() {
     vec2 wind = vec2(cos(phase), sin(phase));
-    vec2 p = vec2((uv.x - 0.50 + viewpoint.x * 0.075) * min(aspect, 1.9), uv.y);
+    vec2 p = vec2(smokeCoordinates.z, uv.y);
     float edge = smoothstep(0.0, 0.11, uv.x) * smoothstep(0.0, 0.10, 1.0 - uv.x);
 
     // Curl and stretch the noise into long streams that drift around the ring.
-    vec2 stream = vec2(p.x * 2.8, (p.y - p.x * 0.24) * 7.5);
+    vec2 stream = smokeCoordinates.xy;
     vec2 bend = vec2(noise(stream + wind * 1.28),
                      noise(stream + vec2(4.7, 8.3) - wind.yx));
     float density = wisps(stream + (bend - 0.5) * 2.6 - wind * vec2(1.22, 1.7));
