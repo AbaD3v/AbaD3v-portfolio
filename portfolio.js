@@ -89,7 +89,8 @@ function selectCategory(category) {
   }
 }
 
-function hasHiddenCatalogTarget(hash) {
+function needsCatalogAnchor(hash) {
+  if (!hash) return search.value.trim() !== '' || activeCategory !== 'all' || withDemo.checked || withModel.checked;
   let id;
   try {
     id = decodeURIComponent(hash.slice(1));
@@ -110,7 +111,7 @@ function restoreFilters() {
   withModel.checked = params.get('model') === '1';
   selectCategory(buttons.some(button => button.dataset.category === category) ? category : 'all');
   filterProjects();
-  if (hasHiddenCatalogTarget(location.hash)) location.replace('#catalog');
+  if (needsCatalogAnchor(location.hash)) location.replace('#catalog');
 }
 
 function saveFilters() {
@@ -126,7 +127,7 @@ function saveFilters() {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
-  if (hasHiddenCatalogTarget(url.hash)) url.hash = 'catalog';
+  if (needsCatalogAnchor(url.hash)) url.hash = 'catalog';
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 
