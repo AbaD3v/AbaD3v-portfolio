@@ -1,6 +1,6 @@
 const initialView = {yaw: .22, pitch: .06, zoom: 1};
 
-export function createInspector(dialog, draw, onStateChange) {
+export function createInspector(dialog, draw, onStateChange, scenes = []) {
   if (typeof dialog?.showModal !== 'function') return null;
 
   const title = dialog.querySelector('h2');
@@ -12,6 +12,12 @@ export function createInspector(dialog, draw, onStateChange) {
   const zoom = dialog.querySelector('input[type="range"]');
   const zoomReadout = dialog.querySelector('output');
   const play = dialog.querySelector('[data-play]');
+  const scenePicker = dialog.querySelector('[data-scene]');
+  const feedback = dialog.querySelector('.inspector-feedback');
+  if (scenes.length > 1) {
+    scenePicker.replaceChildren(...scenes.map(({id, name}) => new Option(name, id)));
+    scenePicker.hidden = false;
+  }
   const view = {...initialView};
   let selected = null;
   let source = null;
@@ -95,6 +101,36 @@ export function createInspector(dialog, draw, onStateChange) {
     if (pointers.delete(event.pointerId)) pinch = null;
   }
 
+  function setScene(card, name) {
+    selected = card;
+    time = card.time;
+    pointers.clear();
+    pinch = null;
+    title.textContent = name;
+    scenePicker.value = card.cover.dataset.model;
+    feedback.textContent = '';
+    const style = getComputedStyle(card.cover);
+    for (const property of ['--stage-light', '--stage-dark']) {
+      dialog.style.setProperty(property, style.getPropertyValue(property));
+    }
+    reset();
+  }
+
+  scenePicker.addEventListener('change', () => {
+    if (!dialog.open || !selected || scenePicker.value === selected.cover.dataset.model) return;
+    const next = scenes.find(({id}) => id === scenePicker.value);
+    let card;
+    try { card = next?.prepare(); } catch {}
+    if (!card) {
+      scenePicker.value = selected.cover.dataset.model;
+      feedback.textContent = 'Эту сцену не удалось открыть.';
+      return;
+    }
+    setScene(card, next.name);
+    setPlaying(false);
+    dialog.scrollTop = 0;
+  });
+
   zoom.addEventListener('input', () => {
     pauseRotation();
     setZoom(Number(zoom.value));
@@ -167,15 +203,8 @@ export function createInspector(dialog, draw, onStateChange) {
     get playing() { return playing; },
     show(card, name, trigger) {
       if (dialog.open) return;
-      selected = card;
-      time = card.time;
       source = trigger;
-      title.textContent = name;
-      const style = getComputedStyle(card.cover);
-      for (const property of ['--stage-light', '--stage-dark']) {
-        dialog.style.setProperty(property, style.getPropertyValue(property));
-      }
-      reset();
+      setScene(card, name);
       dialog.showModal();
       setPlaying(false);
       resize();

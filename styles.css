@@ -514,17 +514,36 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 .model-open[aria-disabled='true'] { color: var(--muted); cursor: default; }
 .model-open[aria-busy='true'] { cursor: progress; }
 .model-inspector {
-  width: min(940px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px);
-  padding: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 5.5rem; color: var(--text);
+  inset: 50dvh auto auto 50dvw; translate: -50% -50%;
+  width: min(940px, calc(100dvw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 5.5rem; color: var(--text);
   border: 1px solid #4c424b; border-radius: 18px; background: #17171c;
 }
 .model-inspector::backdrop { background: #09090bdc; backdrop-filter: blur(8px); }
 html:has(.model-inspector[open]) { overflow: hidden; }
 .inspector-header {
   position: sticky; inset-block-start: 0; z-index: 1; background: #17171c;
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem clamp(.9rem, 3vw, 1.4rem);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem clamp(.9rem, 3vw, 1.4rem);
 }
 .inspector-header h2 { font-size: clamp(1.4rem, 3.8vw, 2.2rem); overflow-wrap: anywhere; }
+.inspector-header:has(.inspector-scene:not([hidden])) {
+  padding-inline: min(clamp(.9rem, 3vw, 1.4rem), 4.5dvw);
+}
+.inspector-header:has(.inspector-scene:not([hidden])) h2,
+.inspector-feedback:empty {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.inspector-scene {
+  flex: 1 1 min(100%, 12rem); min-inline-size: 0; max-inline-size: 23rem; min-block-size: 44px;
+  padding: .45rem min(.7rem, 2.8dvw); border: 1px solid #615560; border-radius: 8px; color-scheme: dark;
+  color: var(--text); background: #232128;
+  font-family: inherit; font-size: min(clamp(1rem, .8rem + 1vw, 1.25rem), 6.4dvw); font-weight: 720; line-height: 1.3;
+  cursor: pointer;
+}
+.inspector-scene:hover { border-color: var(--hot); }
+.inspector-scene:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+.inspector-header [data-close] { margin-inline-start: auto; }
+.inspector-feedback { flex: 1 1 100%; margin: 0; font-size: .875rem; color: var(--muted); }
 .inspector-stage {
   background:
     radial-gradient(circle, #ffffff28 1px, transparent 1px) center / 26px 26px,
@@ -562,7 +581,7 @@ html:has(.model-inspector[open]) { overflow: hidden; }
 @media (orientation: landscape) and (min-width: 39em) and (max-height: 500px) {
   .model-inspector[open] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, .76fr);
+    grid-template-columns: minmax(0, 1fr) minmax(min(17rem, 50%), .76fr);
     grid-template-areas: 'heading heading' 'stage tools' 'stage help';
   }
   .inspector-header { grid-area: heading; border-bottom: 1px solid #4c424b; }

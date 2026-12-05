@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js?v=portfolio-56';
+import {createInspector} from './model-inspector.js?v=portfolio-57';
 import {createMotionPreference} from './motion-preference.js?v=portfolio-14';
 
 const geometries = new Map();
@@ -1542,7 +1542,12 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
   let reflection;
   const cards = new Map();
   const visible = new Set();
-  const inspector = createInspector(document.querySelector('#model-inspector'), drawInspection, sync);
+  const scenes = covers.map(cover => ({
+    id: cover.dataset.model,
+    name: cover.closest('article').querySelector('h3').textContent.trim(),
+    prepare: () => available ? prepareCard(cover) : null,
+  }));
+  const inspector = createInspector(document.querySelector('#model-inspector'), drawInspection, sync, scenes);
   if (onDemand && !inspector) {
     renderer.dispose();
     return null;
