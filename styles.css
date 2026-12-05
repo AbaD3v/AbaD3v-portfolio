@@ -463,10 +463,26 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
     .feature-moon, .feature:last-child { grid-column: 1 / -1; }
   }
 }
+@media (orientation: landscape) and (max-height: 500px) {
+  .feature .cover { min-height: min(clamp(194px, 19vw, 256px), 44svh); }
+  .feature-wide .cover { min-height: min(clamp(220px, 24vw, 315px), 44svh); }
+  .feature-moon > .cover { min-height: min(clamp(310px, 37vw, 485px), 44svh); }
+  @container showcase (width < 55rem) {
+    .feature-moon { grid-template-columns: minmax(0, 1fr); }
+    .feature-moon .feature-body { grid-area: 2 / 1; padding-block-start: min(1.5rem, 6svh); }
+    .feature-moon > .cover { grid-area: 1 / 1; border-bottom: 1px solid var(--line); border-left: 0; }
+  }
+  @container featured-card (13rem <= width < 21rem) {
+    .cover:has(.model-open:not([hidden])) :is(.project-poster, .project-canvas) { object-position: 22% center; }
+  }
+}
 @container showcase (width < 39rem) {
   .feature-moon { grid-template-columns: minmax(0, 1fr); }
   .feature-moon .feature-body { grid-area: 2 / 1; }
-  .feature-moon > .cover { grid-area: 1 / 1; border-bottom: 1px solid var(--line); border-left: 0; min-height: 268px; }
+  .feature-moon > .cover {
+    grid-area: 1 / 1; border-bottom: 1px solid var(--line); border-left: 0;
+    min-height: clamp(96px, calc(48svh - 1.8rem), 268px);
+  }
 }
 @container showcase (width < 34rem) {
   .featured-grid > .feature { grid-column: 1 / -1; }
