@@ -24,3 +24,9 @@ window.addEventListener('scroll', requestUpdate, {passive: true});
 window.addEventListener('resize', requestUpdate);
 window.addEventListener('pageshow', requestUpdate);
 requestUpdate();
+
+const jump = document.querySelector('.project-jump');
+jump.addEventListener('click', event => {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest('a')) jump.open = false;
+});

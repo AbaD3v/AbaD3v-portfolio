@@ -9,9 +9,9 @@
   <link rel="icon" href="./assets/mark.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/hero-atmosphere.webp" as="image">
-  <link rel="stylesheet" href="./styles.css?v=portfolio-5">
-  <script type="module" src="./site-navigation.js"></script>
-  <script type="module" src="./portfolio.js?v=portfolio-3"></script>
+  <link rel="stylesheet" href="./styles.css?v=portfolio-6">
+  <script type="module" src="./site-navigation.js?v=portfolio-6"></script>
+  <script type="module" src="./portfolio.js?v=portfolio-6"></script>
   <script type="module" src="./orbital.js?v=atmosphere"></script>
   <script type="module" src="./gallery-loader.js"></script>
 </head>
@@ -61,8 +61,25 @@
           <a class="inline-link" href="#catalog">Весь каталог</a>
         </div>
       </div>
+      <details class="project-jump">
+        <summary>Перейти к проекту</summary>
+        <nav aria-label="Список избранных проектов">
+          <ul>
+            <li><a href="#showcase-moon">MoonAI</a></li>
+            <li><a href="#showcase-neighbors">Korshi.kz</a></li>
+            <li><a href="#showcase-dida">DidaType</a></li>
+            <li><a href="#showcase-flight">Q’fly</a></li>
+            <li><a href="#showcase-shop">SmartShop</a></li>
+            <li><a href="#showcase-civic">Democracy.kz AI</a></li>
+            <li><a href="#showcase-kindergarten">Ақ-Бота</a></li>
+            <li><a href="#showcase-chat">EvoMind</a></li>
+            <li><a href="#showcase-sql">CodeProof SQL</a></li>
+            <li><a href="#showcase-voice">Voxa</a></li>
+          </ul>
+        </nav>
+      </details>
       <div class="featured-grid">
-        <article class="feature feature-moon">
+        <article class="feature feature-moon" id="showcase-moon" tabindex="-1">
           <div class="cover cover-moon" data-model="moon">
             <img class="project-poster" src="./assets/models/moon.webp" width="660" height="420" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -84,7 +101,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-neighbors" tabindex="-1">
           <div class="cover cover-neighbors" data-model="neighbors">
             <img class="project-poster" src="./assets/models/neighbors.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -101,7 +118,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-dida" tabindex="-1">
           <div class="cover cover-dida" data-model="dida">
             <img class="project-poster" src="./assets/models/dida.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -118,7 +135,7 @@
             </div>
           </div>
         </article>
-        <article class="feature">
+        <article class="feature" id="showcase-flight" tabindex="-1">
           <div class="cover cover-flight" data-model="flight">
             <img class="project-poster" src="./assets/models/flight.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -135,7 +152,7 @@
             </div>
           </div>
         </article>
-        <article class="feature">
+        <article class="feature" id="showcase-shop" tabindex="-1">
           <div class="cover cover-shop" data-model="shop">
             <img class="project-poster" src="./assets/models/shop.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -152,7 +169,7 @@
             </div>
           </div>
         </article>
-        <article class="feature">
+        <article class="feature" id="showcase-civic" tabindex="-1">
           <div class="cover cover-civic" data-model="civic">
             <img class="project-poster" src="./assets/models/civic.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -163,10 +180,12 @@
             <h3>Democracy.kz AI</h3>
             <p>Бэкенд чат-бота с поиском по данным в Supabase и потоковой выдачей ответов Gemini.</p>
             <ul class="stack" aria-label="Технологии"><li>FastAPI</li><li>Supabase</li><li>Gemini</li></ul>
-            <a href="https://github.com/AbaD3v/DemocracyKzAI" aria-label="Исходный код Democracy.kz AI на GitHub">Код на GitHub</a>
+            <div class="feature-links">
+              <a href="https://github.com/AbaD3v/DemocracyKzAI" aria-label="Исходный код Democracy.kz AI на GitHub">Код на GitHub</a>
+            </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-kindergarten" tabindex="-1">
           <div class="cover cover-kindergarten" data-model="kindergarten">
             <img class="project-poster" src="./assets/models/kindergarten.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -182,7 +201,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-chat" tabindex="-1">
           <div class="cover cover-chat" data-model="chat">
             <img class="project-poster" src="./assets/models/chat.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -199,7 +218,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-sql" tabindex="-1">
           <div class="cover cover-sql" data-model="sql">
             <img class="project-poster" src="./assets/models/sql.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -215,7 +234,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide" id="showcase-voice">
+        <article class="feature feature-wide" id="showcase-voice" tabindex="-1">
           <div class="cover cover-voice" data-model="voice">
             <img class="project-poster" src="./assets/models/voice.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -240,12 +259,9 @@
       </div>
       <form id="filters" class="filters" role="search" aria-label="Поиск и фильтры по проектам" hidden>
         <label class="search-label" for="query">Найти проект</label>
-        <div class="search-row">
-          <div class="search">
-            <span class="search-icon" aria-hidden="true"></span>
-            <input type="search" id="query" placeholder="Например, MoonAI или TypeScript" maxlength="100" autocomplete="off" aria-controls="project-list">
-          </div>
-          <button class="catalog-reset" id="catalog-reset" type="button" disabled>Сбросить</button>
+        <div class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input type="search" id="query" placeholder="Например, MoonAI или TypeScript" maxlength="100" autocomplete="off" aria-controls="project-list">
         </div>
         <div class="tabs" role="group" aria-label="Категории проектов">
           <button type="button" data-category="all" aria-pressed="true" aria-controls="project-list">Все</button>
@@ -259,7 +275,10 @@
             <label><input type="checkbox" id="with-demo" aria-controls="project-list"> С демо</label>
             <label><input type="checkbox" id="with-model" aria-controls="project-list"> С 3D</label>
           </div>
-          <p class="section-meta" id="catalog-count" role="status"></p>
+          <div class="catalog-results">
+            <p class="section-meta" id="catalog-count" role="status"></p>
+            <button class="catalog-reset" id="catalog-reset" type="button" disabled>Сбросить</button>
+          </div>
         </div>
       </form>
       <div id="project-list" class="project-list"></div>
@@ -303,7 +322,7 @@
         <div>
           <h3>Демо и бэкенды</h3>
           <ul>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAI-8B_qlora_Qwen3">Чат MoonAI 8B</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAI-8B_qlora_Qwen3">MoonAI 8B · Space</a></li>
             <li><a href="https://huggingface.co/spaces/AbaD3v/voxa-voice-engine">Голосовой движок Voxa</a></li>
             <li><a href="https://huggingface.co/spaces/AbaD3v/moonAI-backend-730m">Бэкенд MoonAI 730M</a></li>
             <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAi-V1.0-150M">MoonAI 150M v1.0</a></li>
@@ -349,7 +368,7 @@
       <button class="inspector-control" type="button" data-close autofocus>Закрыть</button>
     </div>
     <div class="inspector-stage">
-      <canvas width="924" height="588" tabindex="0" aria-label="Вращение модели клавишами со стрелками" aria-describedby="inspector-help"></canvas>
+      <canvas width="924" height="588" tabindex="0" aria-label="Управление 3D-моделью" aria-describedby="inspector-help"></canvas>
     </div>
     <div class="inspector-tools">
       <div class="inspector-zoom">

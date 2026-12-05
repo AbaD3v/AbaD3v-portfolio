@@ -162,7 +162,6 @@ const projectCount = new Intl.PluralRules('ru');
 const projectNoun = {one: 'проект', few: 'проекта', many: 'проектов'};
 const featuredModels = new Map([...document.querySelectorAll('#projects .feature')].map(feature => {
   const model = feature.querySelector('[data-model]').dataset.model;
-  feature.id = 'showcase-' + model;
   return [feature.querySelector('h3').textContent, model];
 }));
 
