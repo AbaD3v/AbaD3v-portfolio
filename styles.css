@@ -626,6 +626,21 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .inspector-header, .inspector-tools { gap: .45rem; }
   .inspector-zoom { flex-basis: 100%; gap: .35rem; }
 }
+@media (max-width: 360px) {
+  .inspector-scene { flex-basis: min(100%, 12.5em); }
+  .inspector-header [data-close] {
+    display: grid; place-items: center; flex: none;
+    inline-size: 44px; block-size: 44px; padding: 0;
+  }
+  .inspector-close-label {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .inspector-header [data-close]::before, .inspector-header [data-close]::after {
+    content: ''; grid-area: 1 / 1; inline-size: 17px; border-block-start: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .inspector-header [data-close]::after { transform: rotate(-45deg); }
+}
 @media (max-width: 23.5em), (orientation: landscape) and (min-width: 39em) and (max-height: 500px) {
   .inspector-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .inspector-zoom label { grid-area: 1 / 1 / 2 / 3; }
