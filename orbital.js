@@ -7,6 +7,7 @@ const vertexSource = `
   attribute vec3 detail;
   uniform vec2 fit;
   uniform vec4 orientation;
+  uniform vec2 sweepDirection;
   uniform float time;
   varying mediump vec4 light;
 
@@ -16,6 +17,8 @@ const vertexSource = `
     float s = sin(angle);
     vec3 p = point;
     p.xy = mat2(c, s, -s, c) * p.xy;
+    float passing = smoothstep(0.86, 0.995, dot(normalize(p.xy), sweepDirection));
+    float sweep = passing * smoothstep(0.24, 0.58, detail.x);
 
     vec2 pitch = orientation.xy;
     vec2 yaw = orientation.zw;
@@ -28,7 +31,8 @@ const vertexSource = `
     float depth = 0.84 + 0.21 * p.z;
     vec3 amber = mix(vec3(1.0, 0.27, 0.042), vec3(1.0, 0.76, 0.43), detail.y);
     vec3 color = mix(amber, vec3(0.26, 0.72, 0.78), max(0.0, -detail.y));
-    light = vec4(color, min(1.0, detail.z * shimmer * depth * 1.64));
+    color = mix(color, vec3(1.0, 0.89, 0.62), sweep * 0.35);
+    light = vec4(color, min(1.0, detail.z * depth * (shimmer * 1.64 + sweep * 0.38)));
   }
 `;
 
@@ -381,6 +385,7 @@ function createPortal(canvas) {
   const fit = gl.getUniformLocation(program, 'fit');
   const time = gl.getUniformLocation(program, 'time');
   const orientation = gl.getUniformLocation(program, 'orientation');
+  const sweepDirection = gl.getUniformLocation(program, 'sweepDirection');
   const atmosphere = createAtmosphere(gl);
   let scale = 1;
 
@@ -404,6 +409,7 @@ function createPortal(canvas) {
     gl.vertexAttribPointer(detail, 3, gl.FLOAT, false, 24, 12);
     gl.uniform2f(fit, scale / width, scale / height);
     gl.uniform4f(orientation, Math.cos(pitch), Math.sin(pitch), Math.cos(yaw), Math.sin(yaw));
+    gl.uniform2f(sweepDirection, Math.cos(phase * 2), Math.sin(phase * 2));
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.LINES, 0, vertices.length / 6);
     gl.disableVertexAttribArray(point);
