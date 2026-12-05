@@ -315,7 +315,9 @@ function mountHero(art) {
   const motion = createMotionPreference('portal');
   const watchVisibility = 'IntersectionObserver' in window;
   let visible = !watchVisibility;
-  let portal = 'ResizeObserver' in window ? createPortal(canvas) : null;
+  let portal = null;
+  let attempted = !('ResizeObserver' in window);
+  let resizePending = false;
   let frame = 0;
   let lastTime = null;
   let elapsed = 0;
@@ -323,6 +325,11 @@ function mountHero(art) {
   const target = {x: 0, y: 0};
 
   function animate(now) {
+    if (!attempted) preparePortal();
+    if (!portal) {
+      frame = 0;
+      return;
+    }
     const seconds = lastTime === null ? 0 : Math.min(now - lastTime, 50) / 1000;
     elapsed += seconds;
     lastTime = now;
@@ -335,12 +342,17 @@ function mountHero(art) {
 
   function sync() {
     const paused = motion.paused;
-    const moving = !paused && visible && !document.hidden && !inspector?.open;
+    const inView = visible && !document.hidden && !inspector?.open;
+    const moving = !paused && inView;
     art.classList.toggle('is-moving', moving);
     toggle.classList.toggle('is-paused', paused);
     toggle.setAttribute('aria-label', paused ? 'Запустить анимацию первого экрана' : 'Приостановить анимацию первого экрана');
     toggle.title = toggle.getAttribute('aria-label');
-    if (moving && portal) {
+    if (inView && portal && resizePending) {
+      resizePending = false;
+      portal.resize(elapsed, view);
+    }
+    if (moving && (portal || !attempted)) {
       if (!frame) frame = requestAnimationFrame(animate);
     } else {
       cancelAnimationFrame(frame);
@@ -349,8 +361,14 @@ function mountHero(art) {
     }
   }
 
-  if (portal) {
-    const sizeObserver = new ResizeObserver(() => portal?.resize(elapsed, view));
+  function preparePortal() {
+    attempted = true;
+    try { portal = createPortal(canvas); } catch { return; }
+    if (!portal) return;
+    const sizeObserver = new ResizeObserver(() => {
+      resizePending = true;
+      sync();
+    });
     sizeObserver.observe(art);
     canvas.addEventListener('webglcontextlost', () => {
       portal = null;
@@ -373,6 +391,7 @@ function mountHero(art) {
       target.x = target.y = 0;
     });
   }
+
   if (watchVisibility) {
     const viewObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
