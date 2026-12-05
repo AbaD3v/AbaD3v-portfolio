@@ -34,8 +34,8 @@ function block(parent, width, height, depth, material, x = 0, y = 0, z = 0) {
   return place(parent, geometry, material, x, y, z);
 }
 
-function bevel(parent, width, height, depth, radius, material, x = 0, y = 0, z = 0) {
-  const geometry = sharedGeometry(`bevel:${width}:${height}:${depth}:${radius}`, () => {
+function bevelGeometry(width, height, depth, radius) {
+  return sharedGeometry(`bevel:${width}:${height}:${depth}:${radius}`, () => {
     const shape = new THREE.Shape();
     const left = -width / 2, right = width / 2;
     const bottom = -height / 2, top = height / 2;
@@ -54,7 +54,10 @@ function bevel(parent, width, height, depth, radius, material, x = 0, y = 0, z =
     });
     return extruded.translate(0, 0, -depth / 2);
   });
-  return place(parent, geometry, material, x, y, z);
+}
+
+function bevel(parent, width, height, depth, radius, material, x = 0, y = 0, z = 0) {
+  return place(parent, bevelGeometry(width, height, depth, radius), material, x, y, z);
 }
 
 function globe(parent, radius, material, x = 0, y = 0, z = 0) {
@@ -636,30 +639,95 @@ function nodeCore(root) {
 }
 
 function kindergarten(root) {
+  const yard = group(root, 0, .23);
   const mint = surface(0x65a980), red = surface(0xe28471), yellow = surface(0xf4bc6b);
-  const stone = surface(0xc9af88), steel = surface(0x486b7d,{metalness:.4});
-  const garden = cylinder(root, 1.42, .12, mint, 0, -.56);
+  const steel = surface(0x486b7d, {metalness: .4});
+  const garden = cylinder(yard, 1.42, .12, mint, 0, -.56);
   garden.scale.z = .78;
-  const facade = house(root, .32, -.5, -.30, 0xf2c794, 0xbe685c, 1.08);
+  const facade = house(yard, .32, -.5, -.30, 0xf2c794, 0xbe685c, 1.08, {framedWindows: true});
   facade.scale.x *= 1.17;
-  house(root, -.52, -.5, -.44, 0xe8b2a0, 0x7c9eaa, .61);
-  const path = new THREE.CatmullRomCurve3([new THREE.Vector3(.34,-.494,.18),new THREE.Vector3(.38,-.493,.51),new THREE.Vector3(.63,-.494,.77)]);
-  place(root, new THREE.TubeGeometry(path, 20, .068, 8), stone);
-  for (const [x,z] of [[-.93,.4],[.92,.39],[1.015,-.24]]) {
-    cylinder(root, .036, .30, red, x, -.36, z);
-    place(root, new THREE.IcosahedronGeometry(.17, 1), mint, x, -.165, z);
-    globe(root, .078, yellow, x + .05, -.115, z + .10);
+  house(yard, -.52, -.5, -.44, 0xe8b2a0, 0x7c9eaa, .61, {framedWindows: true});
+  const sign = texture(240, 54, ctx => {
+    ctx.fillStyle = '#ffdfaa';
+    ctx.fillRect(0, 0, 240, 54);
+    ctx.fillStyle = '#725039';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '750 39px system-ui, sans-serif';
+    ctx.fillText('Ақ-Бота', 120, 28);
+  });
+  bevel(facade, .49, .105, .026, .019, red, 0, .567, .376);
+  place(facade, new THREE.PlaneGeometry(.44, .099), new THREE.MeshBasicMaterial({map: sign, toneMapped: false}), 0, .567, .400);
+
+  const path = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(.32, -.490, .208),
+    new THREE.Vector3(.35, -.490, .41),
+    new THREE.Vector3(.52, -.490, .67),
+    new THREE.Vector3(.64, -.490, .81),
+  ]);
+  const paving = [new THREE.Color(0xd9b887), new THREE.Color(0xebcda1)];
+  const pavers = new THREE.InstancedMesh(bevelGeometry(.178, .081, .016, .016), surface(0xffffff), 7);
+  const transform = new THREE.Object3D();
+  for (let i = 0; i < pavers.count; i++) {
+    const step = (i + .5) / pavers.count;
+    const point = path.getPointAt(step);
+    const direction = path.getTangentAt(step);
+    transform.position.copy(point);
+    transform.rotation.set(-Math.PI / 2, Math.atan2(direction.x, direction.z), 0, 'YXZ');
+    transform.updateMatrix();
+    pavers.setMatrixAt(i, transform.matrix);
+    pavers.setColorAt(i, paving[i % 2]);
   }
-  const play = group(root, -.46, -.49, .54);
+  pavers.instanceMatrix.needsUpdate = true;
+  pavers.instanceColor.needsUpdate = true;
+  yard.add(pavers);
+
+  const fence = surface(0xb4875d);
+  const posts = Array.from({length: 11}, (_, i) => {
+    const angle = Math.PI * (1.14 + i * .072);
+    return new THREE.Vector3(Math.cos(angle) * 1.26, 0, Math.sin(angle) * .96);
+  });
+  const stakes = new THREE.InstancedMesh(new THREE.BoxGeometry(.044, .139, .043), fence, posts.length);
+  for (const [i, post] of posts.entries()) {
+    transform.position.set(post.x, -.431, post.z);
+    transform.rotation.set(0, Math.atan2(post.x, post.z), 0);
+    transform.updateMatrix();
+    stakes.setMatrixAt(i, transform.matrix);
+  }
+  stakes.instanceMatrix.needsUpdate = true;
+  yard.add(stakes);
+  for (const height of [-.456, -.401]) {
+    const rail = new THREE.CatmullRomCurve3(posts.map(post => new THREE.Vector3(post.x, height, post.z)));
+    place(yard, new THREE.TubeGeometry(rail, 28, .011, 6), fence);
+  }
+
+  const foliage = surface(0x4e966d);
+  const crownGeometry = new THREE.IcosahedronGeometry(.17, 1);
+  const crowns = [[-.93, .40], [.94, .39], [1.015, -.24]].map(([x, z]) => {
+    cylinder(yard, .035, .30, fence, x, -.36, z);
+    const crown = group(yard, x, -.29, z);
+    place(crown, crownGeometry, foliage, 0, .126);
+    globe(crown, .059, yellow, .055, .173, .10);
+    return crown;
+  });
+
+  const sand = cylinder(yard, .337, .014, surface(paving[0]), -.46, -.496, .54);
+  sand.scale.z = .69;
+  const play = group(yard, -.46, -.49, .54);
   for (const x of [-.24,.24]) {
     strut(play,[x,0,.17],[x,.44,0],.03,red);
     strut(play,[x,0,-.17],[x,.44,0],.03,red);
+    globe(play, .037, yellow, x, .445);
   }
   strut(play,[-.27,.44,0],[.27,.44,0],.027,steel);
   const swing = group(play,0,.44,0);
   for (const x of [-.098,.098]) strut(swing,[x,0,0],[x,-.30,0],.009,steel);
   block(swing,.235,.031,.103,yellow,0,-.31);
-  return t => { swing.rotation.x = Math.sin(t * 1.75) * .52; };
+  return t => {
+    const phase = t * 1.75;
+    swing.rotation.x = Math.sin(phase) * .52;
+    crowns.forEach((crown, i) => { crown.rotation.z = Math.sin(phase * .5 + i * 1.6) * .075; });
+  };
 }
 
 function chat(root) {
