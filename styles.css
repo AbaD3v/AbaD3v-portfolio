@@ -89,7 +89,8 @@ h1, h2, h3, p, dl { margin: 0; }
 .hero .eyebrow { display: flex; align-items: center; gap: .7rem; color: #ffe0ce; margin-bottom: clamp(.8rem, 2.1vw, 1.4rem); letter-spacing: .125em; }
 .hero .eyebrow::before { content: ''; width: 1.35rem; height: 1px; background: var(--hot); }
 h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); line-height: .88; letter-spacing: -.055em; font-weight: 700; overflow-wrap: anywhere; }
-.hero-lead { max-width: 29ch; font-size: clamp(1.125rem, calc(.98rem + .95vw), 1.625rem); line-height: 1.42; margin-top: 1.45rem; color: #f0e1d7; font-weight: 500; text-wrap: balance; }
+/* Keep the measure stable whichever font subset loads first. */
+.hero-lead { max-width: 18.27em; font-size: clamp(1.125rem, calc(.98rem + .95vw), 1.625rem); line-height: 1.42; margin-top: 1.45rem; color: #f0e1d7; font-weight: 500; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 2rem; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; max-width: 100%; padding: .65rem 1.17rem;
