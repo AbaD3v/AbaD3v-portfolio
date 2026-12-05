@@ -19,9 +19,24 @@ export function createInspector(dialog, draw, onStateChange) {
   let pinch = null;
   let time = 0;
   let playing = false;
+  let paintFrame = 0;
+
+  function cancelPaint() {
+    if (paintFrame) cancelAnimationFrame(paintFrame);
+    paintFrame = 0;
+  }
 
   function paint() {
+    cancelPaint();
     if (selected && dialog.open) draw(selected.art, context, canvas.width, canvas.height, time, view);
+  }
+
+  function requestPaint() {
+    if (paintFrame || !dialog.open) return;
+    paintFrame = requestAnimationFrame(() => {
+      paintFrame = 0;
+      paint();
+    });
   }
 
   function resize() {
@@ -51,7 +66,6 @@ export function createInspector(dialog, draw, onStateChange) {
   function turn(yaw, pitch) {
     view.yaw = (view.yaw + yaw) % (2 * Math.PI);
     view.pitch = Math.max(-1.1, Math.min(1.1, view.pitch + pitch));
-    paint();
   }
 
   function reset() {
@@ -65,7 +79,7 @@ export function createInspector(dialog, draw, onStateChange) {
     zoom.value = String(percent);
     zoom.setAttribute('aria-valuetext', percent + '%');
     zoomReadout.value = percent + '%';
-    paint();
+    requestPaint();
   }
 
   function pinchDistance() {
@@ -106,6 +120,7 @@ export function createInspector(dialog, draw, onStateChange) {
       setZoom(pinch.zoom * pinchDistance() / pinch.distance);
     } else {
       turn((event.clientX - previous.x) * .012, (event.clientY - previous.y) * .010);
+      requestPaint();
     }
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -124,8 +139,10 @@ export function createInspector(dialog, draw, onStateChange) {
     if (!direction && !zoomStep && event.key !== 'Home') return;
     event.preventDefault();
     pauseRotation();
-    if (direction) turn(...direction);
-    else if (zoomStep) setZoom(Number(zoom.value) + zoomStep);
+    if (direction) {
+      turn(...direction);
+      requestPaint();
+    } else if (zoomStep) setZoom(Number(zoom.value) + zoomStep);
     else reset();
   });
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
@@ -135,6 +152,7 @@ export function createInspector(dialog, draw, onStateChange) {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   play.addEventListener('click', () => setPlaying(!playing));
   dialog.addEventListener('close', () => {
+    cancelPaint();
     selected = null;
     pointers.clear();
     pinch = null;
@@ -166,6 +184,7 @@ export function createInspector(dialog, draw, onStateChange) {
       if (!playing) return;
       time += elapsed;
       turn(elapsed * .45, 0);
+      paint();
     },
     refresh(card) { if (selected === card) paint(); },
     pause() { if (dialog.open) setPlaying(false); },

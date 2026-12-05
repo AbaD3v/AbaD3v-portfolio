@@ -2,7 +2,7 @@ const projects = document.querySelector('#projects');
 const covers = [...document.querySelectorAll('#projects [data-model], #catalog [data-model]')];
 
 function loadShowcase(onDemand = false) {
-  return import('./project-models.js?v=portfolio-15')
+  return import('./project-models.js?v=portfolio-17')
     .then(module => module.mountShowcase(projects, covers, {onDemand}))
     .catch(() => null);
 }
