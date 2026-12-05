@@ -48,7 +48,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: var(--anchor-offset); }
+html { scroll-padding-top: var(--anchor-offset); }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; font-weight: 450; line-height: 1.62; overflow-wrap: anywhere; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
@@ -460,7 +460,6 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .hero-art::after { background: linear-gradient(90deg, #100e12 4%, #100e12f0 28%, #100e12ab 47%, transparent 72%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
 .models-intro {
