@@ -1,6 +1,17 @@
 import * as THREE from './vendor/three.module.min.js';
 import {createInspector} from './model-inspector.js?v=portfolio-11';
 
+const geometries = new Map();
+
+function sharedGeometry(key, create) {
+  let geometry = geometries.get(key);
+  if (!geometry) {
+    geometry = create();
+    geometries.set(key, geometry);
+  }
+  return geometry;
+}
+
 function surface(color, options = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: .47, metalness: .15, ...options });
 }
@@ -17,44 +28,54 @@ function place(parent, geometry, material, x = 0, y = 0, z = 0) {
 }
 
 function block(parent, width, height, depth, material, x = 0, y = 0, z = 0) {
-  return place(parent, new THREE.BoxGeometry(width, height, depth), material, x, y, z);
+  const geometry = sharedGeometry(`box:${width}:${height}:${depth}`,
+    () => new THREE.BoxGeometry(width, height, depth));
+  return place(parent, geometry, material, x, y, z);
 }
 
 function bevel(parent, width, height, depth, radius, material, x = 0, y = 0, z = 0) {
-  const shape = new THREE.Shape();
-  const left = -width / 2, right = width / 2;
-  const bottom = -height / 2, top = height / 2;
-  shape.moveTo(left + radius, bottom);
-  shape.lineTo(right - radius, bottom);
-  shape.quadraticCurveTo(right, bottom, right, bottom + radius);
-  shape.lineTo(right, top - radius);
-  shape.quadraticCurveTo(right, top, right - radius, top);
-  shape.lineTo(left + radius, top);
-  shape.quadraticCurveTo(left, top, left, top - radius);
-  shape.lineTo(left, bottom + radius);
-  shape.quadraticCurveTo(left, bottom, left + radius, bottom);
-  const edge = Math.min(depth * .22, .038);
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: edge, bevelThickness: edge, curveSegments: 5,
+  const geometry = sharedGeometry(`bevel:${width}:${height}:${depth}:${radius}`, () => {
+    const shape = new THREE.Shape();
+    const left = -width / 2, right = width / 2;
+    const bottom = -height / 2, top = height / 2;
+    shape.moveTo(left + radius, bottom);
+    shape.lineTo(right - radius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + radius);
+    shape.lineTo(right, top - radius);
+    shape.quadraticCurveTo(right, top, right - radius, top);
+    shape.lineTo(left + radius, top);
+    shape.quadraticCurveTo(left, top, left, top - radius);
+    shape.lineTo(left, bottom + radius);
+    shape.quadraticCurveTo(left, bottom, left + radius, bottom);
+    const edge = Math.min(depth * .22, .038);
+    const extruded = new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: edge, bevelThickness: edge, curveSegments: 5,
+    });
+    return extruded.translate(0, 0, -depth / 2);
   });
-  geometry.translate(0, 0, -depth / 2);
   return place(parent, geometry, material, x, y, z);
 }
 
 function globe(parent, radius, material, x = 0, y = 0, z = 0) {
-  return place(parent, new THREE.SphereGeometry(radius, 32, 20), material, x, y, z);
+  const geometry = sharedGeometry(`globe:${radius}`, () => new THREE.SphereGeometry(radius, 32, 20));
+  return place(parent, geometry, material, x, y, z);
 }
 
 function cylinder(parent, radius, height, material, x = 0, y = 0, z = 0) {
-  return place(parent, new THREE.CylinderGeometry(radius, radius, height, 36), material, x, y, z);
+  const geometry = sharedGeometry(`cylinder:${radius}:${height}`,
+    () => new THREE.CylinderGeometry(radius, radius, height, 36));
+  return place(parent, geometry, material, x, y, z);
 }
 
 function ring(parent, radius, thickness, material, x = 0, y = 0, z = 0) {
-  return place(parent, new THREE.TorusGeometry(radius, thickness, 8, 72), material, x, y, z);
+  const geometry = sharedGeometry(`ring:${radius}:${thickness}`, () => new THREE.TorusGeometry(radius, thickness, 8, 72));
+  return place(parent, geometry, material, x, y, z);
 }
 
 function arc(parent, radius, thickness, start, sweep, material) {
-  const segment = place(parent, new THREE.TorusGeometry(radius, thickness, 6, 28, sweep), material);
+  const geometry = sharedGeometry(`arc:${radius}:${thickness}:${sweep}`,
+    () => new THREE.TorusGeometry(radius, thickness, 6, 28, sweep));
+  const segment = place(parent, geometry, material);
   segment.rotation.z = start;
   return segment;
 }
