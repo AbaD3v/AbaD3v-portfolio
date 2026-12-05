@@ -20,10 +20,21 @@ function requestUpdate() {
   if (!frame) frame = requestAnimationFrame(updateNavigation);
 }
 
+function updateHeader() {
+  const sticky = getComputedStyle(header).position === 'sticky';
+  const offset = sticky ? Math.ceil(header.getBoundingClientRect().height + 12) + 'px' : '1rem';
+  document.documentElement.style.setProperty('--anchor-offset', offset);
+  requestUpdate();
+}
+
+if ('ResizeObserver' in window) {
+  const headerObserver = new ResizeObserver(updateHeader);
+  headerObserver.observe(header);
+}
 window.addEventListener('scroll', requestUpdate, {passive: true});
-window.addEventListener('resize', requestUpdate);
-window.addEventListener('pageshow', requestUpdate);
-requestUpdate();
+window.addEventListener('resize', updateHeader);
+window.addEventListener('pageshow', updateHeader);
+updateHeader();
 
 const jump = document.querySelector('.project-jump');
 jump.addEventListener('click', event => {

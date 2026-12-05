@@ -357,11 +357,11 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .hero { min-height: 485px; }
   .section { padding-block: 3.5rem; }
 }
-@media (max-width: 800px) {
+@media (max-width: 50em) {
   :root { --anchor-offset: 6.5rem; }
   .header { grid-template-columns: 1fr auto; gap: 0 .5rem; padding-top: .3rem; }
-  .nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: .1rem; padding-block: .15rem .3rem; }
-  .nav a { flex: 1; padding-inline: .12rem; font-size: .875rem; }
+  .nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: space-between; gap: .1rem; padding-block: .15rem .3rem; }
+  .nav a { flex: 1 0 auto; max-width: 100%; overflow-wrap: anywhere; padding-inline: .12rem; font-size: .875rem; }
   .mark { width: 29px; height: 29px; }
 }
 @media (max-width: 720px) {
@@ -433,7 +433,6 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 }
 @media (max-width: 360px) {
   :root { --anchor-offset: 9.75rem; }
-  .nav { flex-wrap: wrap; }
   .nav a { flex: 1 0 30%; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
