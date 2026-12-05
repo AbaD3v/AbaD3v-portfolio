@@ -472,6 +472,7 @@ function mountHero(art) {
     const canDisplay = !document.hidden && !inspector?.open;
     const portalVisible = canvasVisible && canDisplay;
     art.classList.toggle('is-moving', !paused && artVisible && canDisplay);
+    art.classList.toggle('is-poster-in-view', canvasVisible);
     art.classList.toggle('has-atmosphere', canvasVisible && Boolean(portal?.hasAtmosphere));
     toggle.classList.toggle('is-paused', paused);
     toggle.setAttribute('aria-pressed', String(!paused));

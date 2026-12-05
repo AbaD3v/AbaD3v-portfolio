@@ -135,7 +135,7 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
 .hero-art.is-moving .hero-backdrop,
 .hero-art.is-moving .hero-mist,
 .hero-art.is-moving .hero-reflection,
-.hero-art.is-moving:not(.is-rendered)::before { animation-play-state: running; }
+.hero-art.is-moving.is-poster-in-view:not(.is-rendered)::before { animation-play-state: running; }
 .hero-art.has-atmosphere .hero-mist,
 .hero-art.has-atmosphere .hero-reflection { visibility: hidden; }
 @keyframes backdrop-drift {
