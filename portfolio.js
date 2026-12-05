@@ -46,12 +46,13 @@ for (const scene of list.querySelectorAll('a[href^="#showcase-"]')) {
   });
 }
 
+let committedQuery = '';
 let activeCategory = 'all';
 let saveTimer;
 let filtersHideMatches = false;
 
 function filterProjects() {
-  const terms = normalizeSearch(search.value).trim().split(/\s+/u).filter(Boolean);
+  const terms = normalizeSearch(committedQuery).trim().split(/\s+/u).filter(Boolean);
   let shown = 0;
   let hasQueryMatch = false;
 
@@ -76,7 +77,7 @@ function filterProjects() {
     emptyReset.textContent = filtersHideMatches ? 'Снять фильтры' : 'Показать все проекты';
   }
   empty.hidden = shown > 0;
-  reset.disabled = activeCategory === 'all' && !search.value && !withDemo.checked && !withModel.checked;
+  reset.disabled = activeCategory === 'all' && !committedQuery && !withDemo.checked && !withModel.checked;
   if (catalogReturn.isConnected) {
     catalogReturn.hidden = document.getElementById(catalogReturn.hash.slice(1)).hidden;
   }
@@ -90,7 +91,7 @@ function selectCategory(category) {
 }
 
 function needsCatalogAnchor(hash) {
-  if (!hash) return search.value.trim() !== '' || activeCategory !== 'all' || withDemo.checked || withModel.checked;
+  if (!hash) return committedQuery.trim() !== '' || activeCategory !== 'all' || withDemo.checked || withModel.checked;
   let id;
   try {
     id = decodeURIComponent(hash.slice(1));
@@ -106,7 +107,8 @@ function restoreFilters() {
   saveTimer = undefined;
   const params = new URL(location.href).searchParams;
   const category = params.get('category');
-  search.value = (params.get('q') ?? '').slice(0, search.maxLength);
+  committedQuery = (params.get('q') ?? '').slice(0, search.maxLength);
+  search.value = committedQuery;
   withDemo.checked = params.get('demo') === '1';
   withModel.checked = params.get('model') === '1';
   selectCategory(buttons.some(button => button.dataset.category === category) ? category : 'all');
@@ -119,7 +121,7 @@ function saveFilters() {
   saveTimer = undefined;
   const url = new URL(location.href);
   for (const [key, value] of [
-    ['q', search.value.trim()],
+    ['q', committedQuery.trim()],
     ['category', activeCategory === 'all' ? '' : activeCategory],
     ['demo', withDemo.checked ? '1' : ''],
     ['model', withModel.checked ? '1' : ''],
@@ -137,6 +139,12 @@ function updateFilters() {
   saveTimer = setTimeout(saveFilters, 360);
 }
 
+function commitQuery() {
+  if (committedQuery === search.value) return;
+  committedQuery = search.value;
+  updateFilters();
+}
+
 for (const button of buttons) {
   button.addEventListener('click', () => {
     selectCategory(button.dataset.category);
@@ -150,7 +158,8 @@ function clearFilters() {
 }
 
 function resetFilters() {
-  search.value = '';
+  committedQuery = '';
+  search.value = committedQuery;
   clearFilters();
   search.focus();
   updateFilters();
@@ -175,7 +184,10 @@ emptyReset.addEventListener('click', () => {
   saveFilters();
   focusSearchResult();
 });
-search.addEventListener('input', updateFilters);
+search.addEventListener('input', event => {
+  if (!event.isComposing) commitQuery();
+});
+search.addEventListener('compositionend', commitQuery);
 withDemo.addEventListener('change', updateFilters);
 withModel.addEventListener('change', updateFilters);
 filters.addEventListener('submit', event => {
