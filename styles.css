@@ -188,7 +188,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .feature:target { border-color: var(--hot); }
 .cover { min-height: clamp(194px, 19vw, 256px); position: relative; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
 .feature-wide .cover { min-height: clamp(220px, 24vw, 315px); }
-.project-poster, .project-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.project-poster, .project-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .project-canvas { display: none; }
 .cover[data-model] { background: radial-gradient(ellipse at 53% 48%, var(--stage-light), transparent 73%), linear-gradient(152deg, var(--stage-dark), #101015 99%); }
 .cover[data-model]::before {
@@ -196,6 +196,12 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
   background: radial-gradient(circle, #ffffff25 1px, transparent 1px) center / 24px 24px;
   mask-image: radial-gradient(ellipse at 50% 54%, #000, transparent 76%);
 }
+.cover[data-model]::after {
+  content: ''; position: absolute; inset: auto 8% 4%; height: 28%; opacity: .65;
+  background: radial-gradient(ellipse at center, var(--stage-light), transparent 68%);
+  pointer-events: none;
+}
+.feature:not(.feature-moon) :is(.project-poster, .project-canvas) { transform: scale(1.06); }
 .cover.has-model .project-poster { visibility: hidden; }
 .cover.has-model .project-canvas { display: block; }
 .project-poster, .project-canvas { filter: drop-shadow(0 16px 17px #05050975); }
@@ -442,7 +448,7 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 .orbital-toggle.is-paused .motion-icon { border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0; }
 
 .model-open {
-  position: absolute; right: .8rem; bottom: .8rem; min-height: 44px; padding: .45rem .75rem;
+  position: absolute; z-index: 2; right: .8rem; bottom: .8rem; min-height: 44px; padding: .45rem .75rem;
   background: #111216e8; color: var(--text); border: 1px solid #98909b69; border-radius: 9px;
   font-size: .875rem; font-weight: 650; cursor: pointer;
   transition: border-color .18s, background .18s;

@@ -4,8 +4,9 @@ const vertexSource = `
   attribute vec3 point;
   attribute vec3 detail;
   uniform vec2 fit;
+  uniform vec2 viewpoint;
   uniform float time;
-  varying vec4 light;
+  varying mediump vec4 light;
 
   void main() {
     float angle = time * detail.x;
@@ -14,9 +15,11 @@ const vertexSource = `
     vec3 p = point;
     p.xy = mat2(c, s, -s, c) * p.xy;
 
-    // A steady camera tilt keeps the opening and its depth in view.
-    p.yz = mat2(0.93, 0.368, -0.368, 0.93) * p.yz;
-    p.xz = mat2(0.986, -0.167, 0.167, 0.986) * p.xz;
+    vec2 tilt = vec2(0.377, -0.168) + vec2(viewpoint.y * 0.32, viewpoint.x * 0.36);
+    vec2 cosine = cos(tilt);
+    vec2 sine = sin(tilt);
+    p.yz = mat2(cosine.x, sine.x, -sine.x, cosine.x) * p.yz;
+    p.xz = mat2(cosine.y, sine.y, -sine.y, cosine.y) * p.xz;
 
     float w = 1.0 - 0.18 * p.z;
     gl_Position = vec4(p.xy * fit, 0.0, w);
@@ -30,7 +33,7 @@ const vertexSource = `
 
 const fragmentSource = `
   precision mediump float;
-  varying vec4 light;
+  varying mediump vec4 light;
 
   void main() {
     gl_FragColor = light;
@@ -39,7 +42,7 @@ const fragmentSource = `
 
 const atmosphereVertexSource = `
   attribute vec2 corner;
-  varying vec2 uv;
+  varying mediump vec2 uv;
 
   void main() {
     uv = corner * 0.5 + 0.5;
@@ -54,9 +57,10 @@ const atmosphereFragmentSource = `
     precision mediump float;
   #endif
 
-  varying vec2 uv;
+  varying mediump vec2 uv;
   uniform float phase;
   uniform float aspect;
+  uniform vec2 viewpoint;
 
   float hash(vec2 p) {
     vec3 h = fract(vec3(p.xyx) * 0.1031);
@@ -80,7 +84,7 @@ const atmosphereFragmentSource = `
 
   void main() {
     vec2 wind = vec2(cos(phase), sin(phase));
-    vec2 p = vec2((uv.x - 0.50) * min(aspect, 1.9), uv.y);
+    vec2 p = vec2((uv.x - 0.50 + viewpoint.x * 0.075) * min(aspect, 1.9), uv.y);
     float edge = smoothstep(0.0, 0.11, uv.x) * smoothstep(0.0, 0.10, 1.0 - uv.x);
 
     // Curl and stretch the noise into long streams that drift around the ring.
@@ -229,8 +233,9 @@ function createAtmosphere(gl) {
   const corner = gl.getAttribLocation(program, 'corner');
   const phase = gl.getUniformLocation(program, 'phase');
   const aspect = gl.getUniformLocation(program, 'aspect');
+  const viewpoint = gl.getUniformLocation(program, 'viewpoint');
 
-  return (elapsed, ratio) => {
+  return (elapsed, ratio, view) => {
     gl.disable(gl.BLEND);
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -238,6 +243,7 @@ function createAtmosphere(gl) {
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1f(phase, (elapsed % 16) * turn / 16);
     gl.uniform1f(aspect, ratio);
+    gl.uniform2f(viewpoint, view.x, view.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disableVertexAttribArray(corner);
   };
@@ -259,15 +265,16 @@ function createPortal(canvas) {
   const detail = gl.getAttribLocation(program, 'detail');
   const fit = gl.getUniformLocation(program, 'fit');
   const time = gl.getUniformLocation(program, 'time');
+  const viewpoint = gl.getUniformLocation(program, 'viewpoint');
   const drawAtmosphere = createAtmosphere(gl);
   let scale = 1;
 
   gl.clearColor(0, 0, 0, 0);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  function draw(elapsed) {
+  function draw(elapsed, view) {
     const { width, height } = canvas;
-    if (drawAtmosphere) drawAtmosphere(elapsed, width / height);
+    if (drawAtmosphere) drawAtmosphere(elapsed, width / height, view);
     else gl.clear(gl.COLOR_BUFFER_BIT);
 
     gl.useProgram(program);
@@ -278,28 +285,30 @@ function createPortal(canvas) {
     gl.vertexAttribPointer(point, 3, gl.FLOAT, false, 24, 0);
     gl.vertexAttribPointer(detail, 3, gl.FLOAT, false, 24, 12);
     gl.uniform2f(fit, scale / width, scale / height);
+    gl.uniform2f(viewpoint, view.x, view.y);
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.LINES, 0, vertices.length / 6);
     gl.disableVertexAttribArray(point);
     gl.disableVertexAttribArray(detail);
   }
 
-  function resize(elapsed) {
+  function resize(elapsed, view) {
     const { width, height } = canvas.getBoundingClientRect();
     const density = Math.min(window.devicePixelRatio || 1, 1.35, 1280 / Math.max(width, 1));
     canvas.width = Math.max(1, Math.round(width * density));
     canvas.height = Math.max(1, Math.round(height * density));
     gl.viewport(0, 0, canvas.width, canvas.height);
     scale = Math.min(canvas.width, canvas.height) * 0.565;
-    draw(elapsed);
+    draw(elapsed, view);
   }
 
   return { draw, resize, hasAtmosphere: Boolean(drawAtmosphere) };
 }
 
 function mountHero(art) {
+  const hero = art.parentElement;
   const canvas = art.querySelector('canvas');
-  const toggle = art.parentElement.querySelector('.orbital-toggle');
+  const toggle = hero.querySelector('.orbital-toggle');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const watchVisibility = 'IntersectionObserver' in window;
   let paused = motion.matches;
@@ -308,11 +317,17 @@ function mountHero(art) {
   let frame = 0;
   let lastTime = null;
   let elapsed = 0;
+  const view = {x: 0, y: 0};
+  const target = {x: 0, y: 0};
 
   function animate(now) {
-    if (lastTime !== null) elapsed += Math.min(now - lastTime, 50) / 1000;
+    const seconds = lastTime === null ? 0 : Math.min(now - lastTime, 50) / 1000;
+    elapsed += seconds;
     lastTime = now;
-    portal.draw(elapsed);
+    const easing = 1 - Math.exp(-seconds * 6);
+    view.x += (target.x - view.x) * easing;
+    view.y += (target.y - view.y) * easing;
+    portal.draw(elapsed, view);
     frame = requestAnimationFrame(animate);
   }
 
@@ -332,7 +347,7 @@ function mountHero(art) {
   }
 
   if (portal) {
-    const sizeObserver = new ResizeObserver(() => portal?.resize(elapsed));
+    const sizeObserver = new ResizeObserver(() => portal?.resize(elapsed, view));
     sizeObserver.observe(art);
     canvas.addEventListener('webglcontextlost', () => {
       portal = null;
@@ -341,9 +356,19 @@ function mountHero(art) {
       art.classList.remove('has-atmosphere');
       sync();
     });
-    portal.resize(elapsed);
+    portal.resize(elapsed, view);
     art.classList.add('is-rendered');
     art.classList.toggle('has-atmosphere', portal.hasAtmosphere);
+
+    hero.addEventListener('pointermove', event => {
+      if (!portal || event.pointerType !== 'mouse') return;
+      const {left, top, width, height} = hero.getBoundingClientRect();
+      target.x = (event.clientX - left) / width - 0.5;
+      target.y = (event.clientY - top) / height - 0.5;
+    }, {passive: true});
+    hero.addEventListener('pointerleave', () => {
+      target.x = target.y = 0;
+    });
   }
   if (watchVisibility) {
     const viewObserver = new IntersectionObserver(([entry]) => {
