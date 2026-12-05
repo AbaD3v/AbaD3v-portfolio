@@ -648,5 +648,7 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .hero-lead { font-size: min(clamp(1.125rem, calc(.98rem + .95vw), 1.625rem), 10dvw); }
   .hero .eyebrow { gap: min(.7rem, 3.5dvw); }
   .hero .eyebrow::before { width: min(1.35rem, 6.8dvw); flex-shrink: 0; }
+  .hero .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), max-content)); justify-content: start; }
+  .hero .actions > a { min-inline-size: 0; justify-self: start; text-wrap: balance; }
   .section h2 { font-size: min(clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem), 15dvw); }
 }
