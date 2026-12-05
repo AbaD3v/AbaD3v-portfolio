@@ -84,6 +84,9 @@ h1, h2, h3, p, dl { margin: 0; }
   overflow: hidden; border: 1px solid #3d2d25; border-radius: clamp(15px, 2.4vw, 28px);
   background: #171117;
 }
+@media (any-pointer: coarse) {
+  .hero:has(.hero-art.is-moving.is-rendered) { touch-action: pan-y pinch-zoom; }
+}
 .hero-copy { padding: clamp(1.5rem, 5.1vw, 4.75rem); max-width: 63%; position: relative; z-index: 1; }
 .eyebrow { color: var(--hot); font: 680 .875rem/1.4 var(--font-text); letter-spacing: .088em; text-transform: uppercase; }
 .hero .eyebrow { display: flex; align-items: center; gap: .7rem; color: #ffe0ce; margin-bottom: clamp(.8rem, 2.1vw, 1.4rem); letter-spacing: .125em; }

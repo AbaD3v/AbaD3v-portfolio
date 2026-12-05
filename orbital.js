@@ -434,6 +434,13 @@ function mountHero(art) {
   let elapsed = 0;
   const view = {x: 0, y: 0};
   const target = {x: 0, y: 0};
+  let touch = null;
+
+  function clearTouch() {
+    if (!touch) return;
+    touch = null;
+    target.x = 0;
+  }
 
   function animate(now) {
     if (!attempted) preparePortal();
@@ -467,6 +474,7 @@ function mountHero(art) {
     if (!paused && portalVisible && (portal || !attempted)) {
       if (!frame) frame = requestAnimationFrame(animate);
     } else {
+      clearTouch();
       cancelAnimationFrame(frame);
       frame = 0;
       lastTime = null;
@@ -500,12 +508,34 @@ function mountHero(art) {
     attempted = !canResize;
     sync();
   });
+  hero.addEventListener('pointerdown', event => {
+    if (!portal || motion.paused || event.pointerType !== 'touch') return;
+    if (!event.isPrimary) {
+      clearTouch();
+      return;
+    }
+    if (event.target.closest('a, button')) return;
+    const {left, right, top, bottom} = canvas.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) return;
+    touch = {id: event.pointerId, x: event.clientX};
+    target.y = 0;
+  }, {passive: true});
   hero.addEventListener('pointermove', event => {
-    if (!portal || event.pointerType !== 'mouse') return;
+    if (!portal) return;
+    if (event.pointerType === 'touch' && event.pointerId === touch?.id) {
+      target.x = Math.max(-.5, Math.min(.5, (event.clientX - touch.x) / 145));
+      return;
+    }
+    if (event.pointerType !== 'mouse') return;
     const {left, top, width, height} = hero.getBoundingClientRect();
     target.x = (event.clientX - left) / width - 0.5;
     target.y = (event.clientY - top) / height - 0.5;
   }, {passive: true});
+  function releaseTouch(event) {
+    if (event.pointerId === touch?.id) clearTouch();
+  }
+  hero.addEventListener('pointerup', releaseTouch);
+  hero.addEventListener('pointercancel', releaseTouch);
   hero.addEventListener('pointerleave', () => {
     target.x = target.y = 0;
   });
