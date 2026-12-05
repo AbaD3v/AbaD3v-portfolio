@@ -155,6 +155,16 @@ const empty = document.querySelector('#empty');
 const filters = document.querySelector('#filters');
 const search = document.querySelector('#query');
 const reset = document.querySelector('#catalog-reset');
+const withDemo = document.querySelector('#with-demo');
+const withModel = document.querySelector('#with-model');
+const buttons = [...filters.querySelectorAll('[data-category]')];
+const projectCount = new Intl.PluralRules('ru');
+const projectNoun = {one: 'проект', few: 'проекта', many: 'проектов'};
+const featuredModels = new Map([...document.querySelectorAll('#projects .feature')].map(feature => {
+  const model = feature.querySelector('[data-model]').dataset.model;
+  feature.id = 'showcase-' + model;
+  return [feature.querySelector('h3').textContent, model];
+}));
 
 function normalizeSearch(value) {
   return value.normalize('NFKC').toLocaleLowerCase('ru')
@@ -171,8 +181,8 @@ function catalogCover(model) {
   poster.width = 660;
   poster.height = 420;
   poster.alt = '';
-  poster.loading = 'lazy';
-  poster.decoding = 'async';
+  poster.setAttribute('loading', 'lazy');
+  poster.setAttribute('decoding', 'async');
   const canvas = document.createElement('canvas');
   canvas.className = 'project-canvas';
   canvas.width = 660;
@@ -192,6 +202,7 @@ function catalogCover(model) {
 const items = projects.map(project => {
   const article = document.createElement('article');
   article.className = 'project';
+  article.dataset.kind = project.categories[0];
   const title = document.createElement('h3');
   title.textContent = project.name;
   const kind = document.createElement('p');
@@ -214,15 +225,31 @@ const items = projects.map(project => {
     }
     details.append(stack);
   }
-  if (project.model) {
-    article.id = 'project-' + project.model;
-    details.append(catalogCover(project.model));
+  const featuredModel = featuredModels.get(project.name);
+  const model = project.model ?? featuredModel;
+  if (model) article.id = 'project-' + model;
+  if (project.model) details.append(catalogCover(project.model));
+
+  const heading = document.createElement('header');
+  heading.className = 'project-heading';
+  const headingText = document.createElement('div');
+  headingText.append(kind, title);
+  heading.append(headingText);
+  if (featuredModel) {
+    const poster = document.createElement('img');
+    poster.className = 'catalog-poster cover-' + featuredModel;
+    poster.src = './assets/models/' + featuredModel + '.webp';
+    poster.alt = '';
+    poster.width = 96;
+    poster.height = 64;
+    poster.setAttribute('loading', 'lazy');
+    poster.setAttribute('decoding', 'async');
+    heading.append(poster);
   }
 
   const links = document.createElement('div');
   links.className = 'project-links';
   const destinations = project.demo ? [project.demo, ...project.links] : project.links;
-
   for (const destination of destinations) {
     const [label, href] = destination;
     const link = document.createElement('a');
@@ -232,9 +259,16 @@ const items = projects.map(project => {
     if (destination === project.demo) link.className = 'project-demo';
     links.append(link);
   }
+  if (featuredModel) {
+    const scene = document.createElement('a');
+    scene.href = '#showcase-' + featuredModel;
+    scene.textContent = 'Сцена 3D';
+    scene.setAttribute('aria-label', project.name + ' · Сцена 3D');
+    links.append(scene);
+  }
 
-  article.append(title, kind, details);
-  if (destinations.length) article.append(links);
+  article.append(heading, details);
+  if (links.childElementCount) article.append(links);
   const keywords = normalizeSearch([
     project.name,
     project.description,
@@ -243,29 +277,29 @@ const items = projects.map(project => {
     ...destinations.flat(),
   ].join(' '));
 
-  return {article, keywords, categories: project.categories, hasDemo: Boolean(project.demo), hasModel: Boolean(project.model)};
+  return {article, keywords, categories: project.categories, hasDemo: Boolean(project.demo), hasModel: Boolean(model)};
 });
 
 let activeCategory = 'all';
-const buttons = [...filters.querySelectorAll('[data-category]')];
+let saveTimer;
 
 function filterProjects() {
   const terms = normalizeSearch(search.value).trim().split(/\s+/u).filter(Boolean);
   let shown = 0;
 
   for (const {article, keywords, categories, hasDemo, hasModel} of items) {
-    const matchesCategory = activeCategory === 'all'
-      || categories.includes(activeCategory)
-      || (activeCategory === 'demo' && hasDemo)
-      || (activeCategory === 'model' && hasModel);
+    const matchesCategory = activeCategory === 'all' || categories.includes(activeCategory);
+    const matchesFeatures = (!withDemo.checked || hasDemo) && (!withModel.checked || hasModel);
     const matchesQuery = terms.every(term => keywords.includes(term));
-    article.hidden = !(matchesCategory && matchesQuery);
+    article.hidden = !(matchesCategory && matchesFeatures && matchesQuery);
     if (!article.hidden) shown++;
   }
 
-  count.textContent = `Показано ${shown} из ${items.length}`;
+  const label = shown < items.length ? `Найдено ${shown} из ${items.length}`
+    : `${shown} ${projectNoun[projectCount.select(shown)]}`;
+  if (count.textContent !== label) count.textContent = label;
   empty.hidden = shown > 0;
-  reset.hidden = activeCategory === 'all' && search.value.length === 0;
+  reset.disabled = activeCategory === 'all' && !search.value && !withDemo.checked && !withModel.checked;
 }
 
 function selectCategory(category) {
@@ -273,20 +307,66 @@ function selectCategory(category) {
   for (const button of buttons) {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
   }
+}
+
+function restoreFilters() {
+  clearTimeout(saveTimer);
+  const params = new URL(location.href).searchParams;
+  const category = params.get('category');
+  search.value = (params.get('q') ?? '').slice(0, search.maxLength);
+  withDemo.checked = params.get('demo') === '1';
+  withModel.checked = params.get('model') === '1';
+  selectCategory(Object.hasOwn(categories, category) ? category : 'all');
   filterProjects();
 }
 
-for (const button of buttons) {
-  button.addEventListener('click', () => selectCategory(button.dataset.category));
+function updateFilters() {
+  filterProjects();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const url = new URL(location.href);
+    for (const [key, value] of [
+      ['q', search.value.trim()],
+      ['category', activeCategory === 'all' ? '' : activeCategory],
+      ['demo', withDemo.checked ? '1' : ''],
+      ['model', withModel.checked ? '1' : ''],
+    ]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }, 360);
 }
 
-reset.addEventListener('click', () => {
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    selectCategory(button.dataset.category);
+    updateFilters();
+  });
+}
+
+function resetFilters() {
   search.value = '';
-  buttons.find(button => button.dataset.category === 'all')?.focus();
+  withDemo.checked = withModel.checked = false;
   selectCategory('all');
-});
-search.addEventListener('input', filterProjects);
+  search.focus();
+  updateFilters();
+}
+
+reset.addEventListener('click', resetFilters);
+document.querySelector('#empty-reset').addEventListener('click', resetFilters);
+search.addEventListener('input', updateFilters);
+withDemo.addEventListener('change', updateFilters);
+withModel.addEventListener('change', updateFilters);
+filters.addEventListener('submit', event => event.preventDefault());
+window.addEventListener('popstate', restoreFilters);
 list.append(...items.map(item => item.article));
+restoreFilters();
 filters.hidden = false;
-filterProjects();
-count.hidden = false;
+
+if (location.hash.startsWith('#project-')) {
+  requestAnimationFrame(() => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && !target.hidden) target.scrollIntoView({behavior: 'instant'});
+  });
+}
