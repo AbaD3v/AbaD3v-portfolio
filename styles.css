@@ -447,8 +447,21 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .profile-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .profile-links a { align-content: start; }
 }
-.footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--line); padding-block: .8rem; color: var(--muted); font-size: .9rem; }
-.footer a { display: grid; align-items: center; min-height: 44px; }
+.footer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem;
+  border-top: 1px solid var(--line); padding-block: .8rem; color: var(--muted); font-size: .9rem;
+}
+.footer a {
+  display: inline-flex; flex: none; align-items: center; gap: .45em;
+  margin-inline-start: auto; min-inline-size: 44px; max-inline-size: 100%; min-block-size: 44px;
+  padding-inline: 2px;
+}
+.footer a:focus-visible { outline-offset: -2px; }
+.footer a::after {
+  content: ''; flex: none; inline-size: .45em; block-size: .45em;
+  border-block-start: 1.5px solid currentColor; border-inline-start: 1.5px solid currentColor;
+  transform: translateY(.12em) rotate(45deg);
+}
 @media (max-width: 980px) {
   .wrap { width: calc(100% - 56px); }
   .hero { min-height: 485px; }
@@ -805,6 +818,9 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   }
   .profile-links span, .profile-links a::before, .profile-links a::after { color: inherit; }
   .profile-links a:focus-visible { outline-color: Highlight; }
+  .footer { color: CanvasText; border-color: ButtonBorder; }
+  .footer a, .footer a:hover { color: LinkText; }
+  .footer a:focus-visible { outline-color: Highlight; }
 }
 
 @media (max-width: 380px) {
