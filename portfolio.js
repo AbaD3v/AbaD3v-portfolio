@@ -89,6 +89,17 @@ function selectCategory(category) {
   }
 }
 
+function hasHiddenCatalogTarget(hash) {
+  let id;
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return false;
+  }
+  const target = document.getElementById(id);
+  return target?.parentElement === list && target.hidden;
+}
+
 function restoreFilters() {
   clearTimeout(saveTimer);
   saveTimer = undefined;
@@ -99,6 +110,7 @@ function restoreFilters() {
   withModel.checked = params.get('model') === '1';
   selectCategory(buttons.some(button => button.dataset.category === category) ? category : 'all');
   filterProjects();
+  if (hasHiddenCatalogTarget(location.hash)) location.replace('#catalog');
 }
 
 function saveFilters() {
@@ -114,6 +126,7 @@ function saveFilters() {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
+  if (hasHiddenCatalogTarget(url.hash)) url.hash = 'catalog';
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 
@@ -173,5 +186,5 @@ document.addEventListener('click', event => {
   if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href], .model-open')) saveFilters();
 }, {capture: true});
 window.addEventListener('popstate', restoreFilters);
-restoreFilters();
 filters.hidden = false;
+restoreFilters();
