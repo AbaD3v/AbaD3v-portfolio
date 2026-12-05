@@ -2,16 +2,23 @@ const projects = document.querySelector('#projects');
 const covers = [...document.querySelectorAll('#projects [data-model], #catalog [data-model]')];
 const canOpenModel = typeof document.querySelector('#model-inspector')?.showModal === 'function';
 const retryKey = 'abad3v:retry-model';
+const retry = projects && covers.length ? takeRetryCover() : null;
+const canObserve = 'IntersectionObserver' in window;
+const saveData = Boolean(navigator.connection?.saveData);
+const manualPreviews = !saveData && canObserve && canOpenModel
+  && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const resumePreviews = Boolean(retry && !saveData && !manualPreviews && canObserve);
 let renderer;
 let latest;
 let showReloadOptions;
 let restoreCatalogLinks;
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-76');
+  const module = await import('./project-models.js?v=portfolio-89');
   try {
     return module.mountShowcase(projects, covers, {
       onDemand,
+      autoPreviews: !onDemand || resumePreviews,
       onAvailabilityChange(available) {
         if (!canOpenModel) return;
         if (available) restoreCatalogLinks = enableCatalogPreview(onDemand);
@@ -264,11 +271,6 @@ function observeCovers() {
 }
 
 if (projects && covers.length) {
-  const retry = takeRetryCover();
-  const canObserve = 'IntersectionObserver' in window;
-  const saveData = Boolean(navigator.connection?.saveData);
-  const manualPreviews = !retry && !saveData && canObserve && canOpenModel
-    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const onDemand = Boolean(retry || saveData || manualPreviews);
   if (canOpenModel && (onDemand || canObserve)) restoreCatalogLinks = enableCatalogPreview(onDemand);
   if (onDemand) {

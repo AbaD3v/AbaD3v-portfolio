@@ -1526,7 +1526,7 @@ function studioReflection(renderer) {
   }
 }
 
-export function mountShowcase(section, covers, {onDemand = false, onAvailabilityChange} = {}) {
+export function mountShowcase(section, covers, {onDemand = false, autoPreviews = !onDemand, onAvailabilityChange} = {}) {
   const button = section.querySelector('.model-toggle');
   const motion = createMotionPreference('gallery');
   const compact = matchMedia('(max-width: 720px)');
@@ -1772,6 +1772,6 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
     }
     onAvailabilityChange?.(true);
   });
-  if (!onDemand) observePreviews();
+  if (autoPreviews) observePreviews();
   return {openModel, startPreviews};
 }
