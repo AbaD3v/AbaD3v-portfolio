@@ -8,7 +8,7 @@
   <title>Маметжан Абзал — AbaD3v</title>
   <link rel="icon" href="./assets/mark.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=portfolio-3">
+  <link rel="stylesheet" href="./styles.css?v=portfolio-4">
   <script type="module" src="./site-navigation.js"></script>
   <script type="module" src="./portfolio.js?v=portfolio-3"></script>
   <script type="module" src="./orbital.js?v=atmosphere"></script>
@@ -214,7 +214,7 @@
             </div>
           </div>
         </article>
-        <article class="feature feature-wide">
+        <article class="feature feature-wide" id="showcase-voice">
           <div class="cover cover-voice" data-model="voice">
             <img class="project-poster" src="./assets/models/voice.webp" width="660" height="420" loading="lazy" decoding="async" alt="">
             <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
@@ -272,15 +272,23 @@
     <section class="models section wrap" id="models" aria-labelledby="models-title">
       <div class="section-head">
         <h2 id="models-title">Модели и данные<span>.</span></h2>
-        <a class="inline-link" href="https://huggingface.co/AbaD3v">Hugging Face</a>
+      </div>
+      <div class="models-intro">
+        <img class="models-art" src="./assets/models/moon-archive.webp" width="1050" height="700" loading="lazy" decoding="async" alt="">
+        <div class="models-intro-copy">
+          <p class="eyebrow">Языковые модели</p>
+          <h3>MoonAI на Hugging Face</h3>
+          <p>Здесь собраны веса моделей, русскоязычные датасеты для дообучения и демо, с которыми можно попробовать проекты.</p>
+          <a class="button subtle" href="https://huggingface.co/AbaD3v">Профиль на Hugging Face</a>
+        </div>
       </div>
       <div class="model-grid">
         <div>
-          <h3>Модели</h3>
+          <h3>Веса моделей</h3>
           <ul>
-            <li><a href="https://huggingface.co/AbaD3v/MoonAI8b-qwen3">MoonAI8b-qwen3</a></li>
-            <li><a href="https://huggingface.co/AbaD3v/MoonAI700M-V1.2">MoonAI700M-V1.2</a></li>
-            <li><a href="https://huggingface.co/AbaD3v/MoonAI700M-V1.1">MoonAI700M-V1.1</a></li>
+            <li><a href="https://huggingface.co/AbaD3v/MoonAI8b-qwen3">MoonAI · Qwen3 8B</a></li>
+            <li><a href="https://huggingface.co/AbaD3v/MoonAI700M-V1.2">MoonAI 700M v1.2</a></li>
+            <li><a href="https://huggingface.co/AbaD3v/MoonAI700M-V1.1">MoonAI 700M v1.1</a></li>
             <li><a href="https://huggingface.co/AbaD3v/korshikzz">korshikzz</a></li>
           </ul>
         </div>
@@ -292,37 +300,44 @@
           </ul>
         </div>
         <div>
-          <h3>Spaces</h3>
+          <h3>Демо и бэкенды</h3>
           <ul>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAI-8B_qlora_Qwen3">MoonAI-8B_qlora_Qwen3</a></li>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/voxa-voice-engine">voxa-voice-engine</a></li>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/moonAI-backend-730m">moonAI-backend-730m</a></li>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAi-V1.0-150M">MoonAi-V1.0-150M</a></li>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/korshikz-chatbot">korshikz-chatbot</a></li>
-            <li><a href="https://huggingface.co/spaces/AbaD3v/korshikz">korshikz</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAI-8B_qlora_Qwen3">Чат MoonAI 8B</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/voxa-voice-engine">Голосовой движок Voxa</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/moonAI-backend-730m">Бэкенд MoonAI 730M</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/MoonAi-V1.0-150M">MoonAI 150M v1.0</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/korshikz-chatbot">Чат-бот Korshi.kz</a></li>
+            <li><a href="https://huggingface.co/spaces/AbaD3v/korshikz">Korshi.kz Space</a></li>
           </ul>
         </div>
       </div>
     </section>
     <section class="about section wrap" id="about" aria-labelledby="about-title">
-      <div>
+      <div class="section-head">
         <h2 id="about-title">Обо мне<span>.</span></h2>
-        <p class="about-lead">Меня зовут Маметжан Абзал. В проектах использую ник AbaD3v.</p>
-        <p class="body-muted">Делаю сайты, пишу бэкенд, работаю с базами данных и настраиваю домены. Разрабатываю ботов для Telegram и ВКонтакте, обучаю языковые модели на Hugging Face. В Voxa я основатель и ведущий разработчик. Сейчас изучаю C++ и Java.</p>
       </div>
-      <dl class="skills">
-        <div><dt>Веб и бэкенд</dt><dd>React, Next.js, TypeScript, FastAPI</dd></div>
-        <div><dt>Базы данных и домены</dt><dd>SQLite, Supabase, настройка доменов</dd></div>
-        <div><dt>Модели и боты</dt><dd>Python, Qwen, Hugging Face, Telegram, ВКонтакте</dd></div>
-        <div><dt>Изучаю</dt><dd>C++, Java</dd></div>
-      </dl>
+      <div class="about-grid">
+        <div class="about-bio">
+          <h3>Маметжан Абзал</h3>
+          <p>В проектах использую ник AbaD3v. Делаю сайты, пишу бэкенд, работаю с базами данных и настраиваю домены. Разрабатываю ботов для Telegram и ВКонтакте, обучаю языковые модели на Hugging Face.</p>
+          <p>В <a href="#showcase-voice">Voxa</a> я основатель и ведущий разработчик.</p>
+        </div>
+        <dl class="skills">
+          <div><dt>Веб и бэкенд</dt><dd>React, Next.js, TypeScript, FastAPI</dd></div>
+          <div><dt>Данные и домены</dt><dd>SQLite, Supabase, настройка доменов</dd></div>
+          <div><dt>Модели и боты</dt><dd>Python, Qwen, Hugging Face, Telegram, ВКонтакте</dd></div>
+          <div><dt>Изучаю</dt><dd>C++, Java</dd></div>
+        </dl>
+      </div>
     </section>
     <section class="profiles section wrap" id="profiles" aria-labelledby="profiles-title">
-      <h2 id="profiles-title">Профили<span>.</span></h2>
-      <div class="profile-links">
-        <a href="https://github.com/AbaD3v"><strong>GitHub</strong><span>Репозитории и исходный код</span></a>
-        <a href="https://huggingface.co/AbaD3v"><strong>Hugging Face</strong><span>Модели и демо</span></a>
-        <a href="https://www.linkedin.com/in/abzal-mametzhan-63264a388/"><strong>LinkedIn</strong><span>Профессиональный профиль</span></a>
+      <div class="profiles-panel">
+        <h2 id="profiles-title">Профили и связь<span>.</span></h2>
+        <ul class="profile-links">
+          <li><a href="https://github.com/AbaD3v"><strong>GitHub</strong><span>Репозитории и исходный код</span></a></li>
+          <li><a href="https://huggingface.co/AbaD3v"><strong>Hugging Face</strong><span>Модели, датасеты и демо</span></a></li>
+          <li><a href="https://www.linkedin.com/in/abzal-mametzhan-63264a388/"><strong>LinkedIn</strong><span>Профессиональный профиль и связь</span></a></li>
+        </ul>
       </div>
     </section>
   </main>
