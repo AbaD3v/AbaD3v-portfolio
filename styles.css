@@ -265,6 +265,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .cover-voice { --stage-light: #543428; --stage-dark: #2c211c; }
 .cover-agro { --stage-light: #3d5431; --stage-dark: #252f23; }
 .cover-bilim { --stage-light: #544264; --stage-dark: #2d2338; }
+.cover-platonus { --stage-light: #304c5b; --stage-dark: #1b2833; }
 .cover-apex { --stage-light: #514040; --stage-dark: #272630; }
 .catalog-cover { min-height: clamp(174px, 18vw, 224px); margin-top: .9rem; border: 1px solid var(--line); border-radius: 11px; }
 .feature-moon {

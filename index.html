@@ -18,11 +18,11 @@
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/hero-atmosphere-mobile.webp" as="image" media="(max-width: 520px) and (forced-colors: none)">
   <link rel="preload" href="./assets/hero-atmosphere.webp" as="image" media="(width > 520px) and (forced-colors: none)">
-  <link rel="stylesheet" href="./styles.css?v=portfolio-96">
+  <link rel="stylesheet" href="./styles.css?v=portfolio-102">
   <script type="module" src="./site-navigation.js?v=portfolio-100"></script>
   <script type="module" src="./portfolio.js?v=portfolio-87"></script>
   <script type="module" src="./orbital.js?v=portfolio-94"></script>
-  <script type="module" src="./gallery-loader.js?v=portfolio-101"></script>
+  <script type="module" src="./gallery-loader.js?v=portfolio-102"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Перейти к содержимому</a>
@@ -613,7 +613,7 @@
             <a href="https://github.com/AbaD3v/-" aria-label="Саясаттану — Тест · GitHub">GitHub</a>
           </div>
         </article>
-        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+        <article class="project" tabindex="-1" data-kind="other" id="project-platonus" data-categories="other">
           <header class="project-heading">
             <div>
               <p class="project-kind">Другие</p>
@@ -626,6 +626,11 @@
               <li>Python</li>
               <li>Telegram</li>
             </ul>
+            <div class="cover catalog-cover cover-platonus" data-model="platonus">
+              <img class="project-poster" src="./assets/models/platonus.webp?v=portfolio-102" width="660" height="420" alt="" loading="lazy" decoding="async">
+              <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
+              <button class="model-open" type="button" hidden="" aria-haspopup="dialog" aria-controls="model-inspector">Рассмотреть 3D</button>
+            </div>
           </div>
           <div class="project-links">
             <a href="https://github.com/AbaD3v/platonusbot" aria-label="Platonus Bot · GitHub">GitHub</a>

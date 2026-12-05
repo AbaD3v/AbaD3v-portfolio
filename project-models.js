@@ -1608,6 +1608,111 @@ function driftCar(root) {
   };
 }
 
+function statusMonitor(root) {
+  const caseMetal = surface(0x678497, {metalness: .52, roughness: .34});
+  const slate = surface(0x2c3c50, {metalness: .34, roughness: .45});
+  const trim = surface(0x9fb3be, {metalness: .59, roughness: .32});
+  const muted = surface(0x466268, {metalness: .21, roughness: .54});
+  const line = surface(0x62a7a0, {emissive: 0x246e66, emissiveIntensity: .26, roughness: .49});
+  const mint = neon(0x8aeed4);
+  const amber = neon(0xffb56e);
+  const {smoothstep} = THREE.MathUtils;
+
+  const platform = bevel(root, 2.28, 1.32, .13, .15, slate, 0, -.54);
+  platform.rotation.x = -Math.PI / 2;
+  for (const x of [-.85, .85]) {
+    block(root, .27, .052, .20, caseMetal, x, -.635, -.39);
+    block(root, .27, .052, .20, caseMetal, x, -.635, .39);
+  }
+  block(root, 1.32, .028, .011, trim, 0, -.55, .691);
+  block(root, .182, .029, .014, mint, -.82, -.55, .691);
+  block(root, .07, .029, .014, amber, .83, -.55, .691);
+
+  const monitor = group(root, -.44, .12, -.08);
+  monitor.rotation.y = .09;
+  bevel(monitor, 1.28, 1.07, .23, .11, caseMetal);
+  bevel(monitor, 1.19, .97, .06, .081, slate, 0, .006, .137);
+  bevel(monitor, .34, .29, .29, .075, caseMetal, 0, -.48, -.08);
+  for (const y of [-.13, -.055, .020, .095, .17]) {
+    block(monitor, .65, .023, .013, slate, 0, y, -.155);
+  }
+  for (const x of [-.48, .48]) {
+    const fastener = cylinder(monitor, .036, .018, trim, x, .36, -.159);
+    fastener.rotation.x = Math.PI / 2;
+  }
+
+  const screenMap = texture(256, 192, (ctx, width, height) => {
+    ctx.fillStyle = '#172e3b';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#b6e9e6';
+    ctx.font = '700 26px system-ui, sans-serif';
+    ctx.fillText('Platonus', 18, 35);
+    ctx.fillStyle = '#8db8c0';
+    ctx.font = '600 15px system-ui, sans-serif';
+    ctx.fillText('Проверка доступности', 19, 59);
+    ctx.fillStyle = '#284656';
+    for (let i = 0; i < 5; i++) ctx.fillRect(17, 79 + 20 * i, 222, 1);
+    for (let i = 0; i < 10; i++) ctx.fillRect(17 + 24 * i, 80, 1, 80);
+    ctx.fillStyle = '#6b929a';
+    ctx.fillRect(20, 175, 35, 4);
+    ctx.fillRect(62, 175, 18, 4);
+    ctx.fillStyle = '#a5d9cf';
+    ctx.fillRect(193, 172, 40, 8);
+  });
+  place(monitor, new THREE.PlaneGeometry(1.084, .813),
+    new THREE.MeshBasicMaterial({map: screenMap, toneMapped: false}), 0, .012, .184);
+  const trace = [
+    [-.448, -.158], [-.331, -.158], [-.268, -.088], [-.194, -.213], [-.088, .06],
+    [.002, -.197], [.078, -.113], [.164, -.113], [.26, -.047], [.324, -.144], [.449, -.144],
+  ].map(([x, y]) => new THREE.Vector3(x, y, .196));
+  for (let i = 1; i < trace.length; i++) {
+    strut(monitor, trace[i - 1].toArray(), trace[i].toArray(), .009, line);
+  }
+  const probe = globe(monitor, .033, mint);
+  const signal = Array.from({length: 3}, (_, i) => {
+    const led = neon(0x72e1be);
+    block(root, .078, .016, .033, led, .245 + .122 * i, -.443, .44);
+    return led;
+  });
+
+  const notice = group(root, .655, .104, .27);
+  const flash = neon(0x99f6d6);
+  const relay = neon(0x79c6ba);
+  ring(root, .211, .007, relay, .655, -.437, .255).rotation.x = -Math.PI / 2;
+  bevel(notice, .713, .484, .104, .068, caseMetal);
+  bevel(notice, .649, .414, .027, .052, slate, 0, 0, .061);
+  const icon = cylinder(notice, .111, .028, muted, -.154, .013, .092);
+  icon.rotation.x = Math.PI / 2;
+  strut(notice, [-.211, .013, .112], [-.171, -.029, .112], .014, flash);
+  strut(notice, [-.171, -.029, .112], [-.096, .055, .112], .014, flash);
+  block(notice, .218, .024, .014, trim, .096, .042, .085);
+  block(notice, .15, .017, .014, muted, .061, -.025, .085);
+  block(notice, .253, .015, .018, flash, .009, -.172, .085);
+  for (const x of [-.19, -.11, -.03, .05, .13, .21]) {
+    block(notice, .048, .014, .014, slate, x, .079, -.077);
+  }
+
+  return t => {
+    const phase = (t % 7.2) / 7.2;
+    const sweep = smoothstep(phase, .045, .47) * (trace.length - 1);
+    const i = Math.min(trace.length - 2, Math.floor(sweep));
+    probe.position.copy(trace[i]).lerp(trace[i + 1], sweep - i);
+    const sending = smoothstep(phase, .045, .10) * (1 - smoothstep(phase, .48, .58));
+    probe.visible = sending > 0;
+    probe.scale.setScalar(sending);
+    flash.emissiveIntensity = .22 + .77 * smoothstep(phase, .50, .59) * (1 - smoothstep(phase, .67, .89));
+    const delivered = smoothstep(phase, .48, .68) * (1 - smoothstep(phase, .79, .97));
+    relay.emissiveIntensity = .15 + .7 * delivered;
+    notice.position.y = .104 + .22 * delivered;
+    notice.rotation.y = .085 + .10 * delivered;
+    notice.rotation.z = .075 * delivered;
+    signal.forEach((led, j) => {
+      const pulse = smoothstep(phase, .39 + j * .05, .44 + j * .05) * (1 - smoothstep(phase, .47 + j * .05, .57 + j * .05));
+      led.emissiveIntensity = .12 + pulse * 1.12;
+    });
+  };
+}
+
 const definitions = {
   moon: [moon, 0xaa8fe4, 1.03],
   neighbors: [neighbors, 0x76d5aa, 1.1, 97],
@@ -1621,6 +1726,7 @@ const definitions = {
   voice: [voice, 0xffa46a, 1.13, 95],
   agro: [fields, 0x8bd7a2, .965, 110],
   bilim: [book, 0xd99df2, 1.10, 115],
+  platonus: [statusMonitor, 0x95dac8, 1.04, 108],
   apex: [driftCar, 0xffaa6e, 1.02],
 };
 
