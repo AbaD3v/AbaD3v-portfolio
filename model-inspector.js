@@ -174,6 +174,7 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   };
   const zoomKeys = {'+': 10, '=': 10, '-': -10};
   canvas.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const direction = directions[event.key];
     const zoomStep = zoomKeys[event.key];
     if (!direction && !zoomStep && event.key !== 'Home') return;
@@ -191,6 +192,11 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   play.addEventListener('click', () => setPlaying(!playing));
+  window.addEventListener('popstate', () => {
+    if (!dialog.open) return;
+    source = null;
+    dialog.close();
+  });
   dialog.addEventListener('close', () => {
     cancelPaint();
     selected = null;
