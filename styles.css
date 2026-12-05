@@ -431,6 +431,11 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 @media (max-width: 350px) {
   .hero .eyebrow { letter-spacing: .08em; }
 }
+@media (max-width: 360px) {
+  :root { --anchor-offset: 9.75rem; }
+  .nav { flex-wrap: wrap; }
+  .nav a { flex: 1 0 30%; }
+}
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --anchor-offset: 1rem; }
   .masthead { position: relative; }
