@@ -1,3 +1,5 @@
+import {createMotionPreference} from './motion-preference.js?v=portfolio-14';
+
 const turn = 2 * Math.PI;
 
 const vertexSource = `
@@ -310,9 +312,8 @@ function mountHero(art) {
   const canvas = art.querySelector('canvas');
   const toggle = hero.querySelector('.orbital-toggle');
   const inspector = document.querySelector('.model-inspector');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = createMotionPreference('portal');
   const watchVisibility = 'IntersectionObserver' in window;
-  let paused = motion.matches;
   let visible = !watchVisibility;
   let portal = 'ResizeObserver' in window ? createPortal(canvas) : null;
   let frame = 0;
@@ -333,6 +334,7 @@ function mountHero(art) {
   }
 
   function sync() {
+    const paused = motion.paused;
     const moving = !paused && visible && !document.hidden && !inspector?.open;
     art.classList.toggle('is-moving', moving);
     toggle.classList.toggle('is-paused', paused);
@@ -383,12 +385,9 @@ function mountHero(art) {
     const dialogObserver = new MutationObserver(sync);
     dialogObserver.observe(inspector, {attributes: true, attributeFilter: ['open']});
   }
-  motion.addEventListener?.('change', event => {
-    paused = event.matches;
-    sync();
-  });
+  motion.onSystemChange(sync);
   toggle.addEventListener('click', () => {
-    paused = !paused;
+    motion.toggle();
     sync();
   });
   toggle.hidden = false;

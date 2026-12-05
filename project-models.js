@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 import {createInspector} from './model-inspector.js?v=portfolio-11';
+import {createMotionPreference} from './motion-preference.js?v=portfolio-14';
 
 const geometries = new Map();
 
@@ -812,9 +813,8 @@ function studioReflection(renderer) {
 
 function mountShowcase(section) {
   const button = section.querySelector('.model-toggle');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = createMotionPreference('gallery');
   const compact = matchMedia('(max-width: 720px)');
-  const saveData = Boolean(navigator.connection?.saveData);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -840,7 +840,6 @@ function mountShowcase(section) {
       });
     }, {once: true});
   }
-  let paused = motion.matches || saveData;
   let frame = 0;
   let previous = 0;
 
@@ -898,6 +897,7 @@ function mountShowcase(section) {
   }
 
   function sync() {
+    const paused = motion.paused;
     button.textContent = paused ? 'Запустить 3D' : 'Пауза 3D';
     const animating = inspector?.open ? inspector.playing : !paused && visible.size;
     if (animating && !document.hidden) {
@@ -942,7 +942,7 @@ function mountShowcase(section) {
           trigger.addEventListener('click', () => inspector.show(card, name, trigger));
           trigger.hidden = false;
         }
-      } else if (paused && !inspector?.open) {
+      } else if (motion.paused && !inspector?.open) {
         paint(card);
       }
       visible.add(card);
@@ -954,7 +954,7 @@ function mountShowcase(section) {
     observer.observe(cover);
     cover.addEventListener('pointermove', event => {
       const card = cards.get(cover);
-      if (!card || paused || event.pointerType !== 'mouse') return;
+      if (!card || motion.paused || event.pointerType !== 'mouse') return;
       const box = cover.getBoundingClientRect();
       card.tiltX = ((event.clientX - box.left) / box.width - .5) * .45;
       card.tiltY = ((event.clientY - box.top) / box.height - .5) * .26;
@@ -967,15 +967,14 @@ function mountShowcase(section) {
 
   document.addEventListener('visibilitychange', sync);
   compact.addEventListener('change', () => {
-    if (!inspector?.open && paused) for (const card of visible) paint(card);
+    if (!inspector?.open && motion.paused) for (const card of visible) paint(card);
   });
-  motion.addEventListener('change', event => {
-    paused = event.matches || saveData;
-    if (paused) inspector?.pause();
+  motion.onSystemChange(() => {
+    if (motion.paused) inspector?.pause();
     sync();
   });
   button.addEventListener('click', () => {
-    paused = !paused;
+    motion.toggle();
     sync();
   });
   renderer.domElement.addEventListener('webglcontextlost', () => {
