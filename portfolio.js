@@ -54,6 +54,7 @@ const projects = [
   },
   {
     name: 'Ақ-Бота', categories: ['web'],
+    aliases: ['Ak Bota', 'Ак-Бота'],
     description: 'Двуязычный сайт детского сада, который я сделал на заказ. Родители могут узнать о группах и кружках и найти материалы детского сада.',
     demo: ['Открыть сайт', 'https://aq-bota.kz/'],
     links: [repo('Aq-bota')],
@@ -201,6 +202,7 @@ function catalogCover(model) {
 const items = projects.map(project => {
   const article = document.createElement('article');
   article.className = 'project';
+  article.tabIndex = -1;
   article.dataset.kind = project.categories[0];
   const title = document.createElement('h3');
   title.textContent = project.name;
@@ -273,6 +275,7 @@ const items = projects.map(project => {
     project.description,
     kind.textContent,
     ...(project.stack ?? []),
+    ...(project.aliases ?? []),
     ...destinations.flat(),
   ].join(' '));
 

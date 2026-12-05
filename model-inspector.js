@@ -62,9 +62,15 @@ export function createInspector(dialog, draw, onStateChange) {
     if (pointers.delete(event.pointerId)) pinch = null;
   }
 
-  zoom.addEventListener('input', () => setZoom(Number(zoom.value)));
+  zoom.addEventListener('input', () => {
+    pauseRotation();
+    setZoom(Number(zoom.value));
+  });
   for (const button of dialog.querySelectorAll('[data-zoom]')) {
-    button.addEventListener('click', () => setZoom(Number(zoom.value) + Number(button.dataset.zoom)));
+    button.addEventListener('click', () => {
+      pauseRotation();
+      setZoom(Number(zoom.value) + Number(button.dataset.zoom));
+    });
   }
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointers.size >= 2) return;
@@ -114,7 +120,8 @@ export function createInspector(dialog, draw, onStateChange) {
     pointers.clear();
     pinch = null;
     setPlaying(false);
-    source?.focus({preventScroll: true});
+    const focusTarget = source?.hidden ? source.closest('article') : source;
+    focusTarget?.focus({preventScroll: true});
     source = null;
   });
 

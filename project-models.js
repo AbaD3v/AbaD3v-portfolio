@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js?v=portfolio-5';
+import {createInspector} from './model-inspector.js?v=portfolio-8';
 
 function surface(color, options = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: .47, metalness: .15, ...options });
@@ -960,11 +960,11 @@ function mountShowcase(section) {
   renderer.domElement.addEventListener('webglcontextlost', () => {
     observer.disconnect();
     visible.clear();
-    inspector?.close();
     for (const cover of cards.keys()) {
       cover.classList.remove('has-model');
       if (inspector) cover.querySelector('.model-open').hidden = true;
     }
+    inspector?.close();
     button.hidden = true;
     sync();
   });
