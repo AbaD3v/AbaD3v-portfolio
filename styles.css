@@ -546,7 +546,10 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 .orbital-toggle.is-paused .motion-icon { border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0; }
 
 .model-open {
-  position: absolute; z-index: 2; right: .8rem; bottom: .8rem; min-height: 44px; padding: .45rem .75rem;
+  --button-inset: .8rem;
+  position: relative; z-index: 2; align-self: end; justify-self: end;
+  min-height: 44px; max-inline-size: calc(100% - 2 * var(--button-inset));
+  margin: var(--button-inset); padding: .45rem min(.75rem, 4%);
   background: #111216e8; color: var(--text); border: 1px solid #98909b69; border-radius: 9px;
   font-size: .875rem; font-weight: 650; cursor: pointer;
   transition: border-color .18s, background .18s;
@@ -608,7 +611,7 @@ html:has(.model-inspector[open]) { overflow: hidden; }
 .inspector-zoom output { min-width: 3.2rem; color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
 .inspector-help { color: var(--muted); padding: .3rem clamp(.9rem, 3vw, 1.4rem) 1rem; font-size: .875rem; }
 @media (max-width: 720px) {
-  .model-open { right: .62rem; bottom: .62rem; }
+  .model-open { --button-inset: .62rem; }
   .inspector-header, .inspector-tools { gap: .45rem; }
   .inspector-zoom { flex-basis: 100%; gap: .35rem; }
 }

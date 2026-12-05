@@ -65,7 +65,7 @@ function enableOnDemand(needsReload = false) {
     for (const {trigger, name} of models) {
       trigger.removeAttribute('aria-busy');
       trigger.removeAttribute('aria-disabled');
-      trigger.textContent = 'Обновить страницу';
+      trigger.textContent = 'Обновить';
       trigger.setAttribute('aria-label', 'Обновить страницу и открыть 3D-модель ' + name);
     }
   }
@@ -93,7 +93,7 @@ function enableOnDemand(needsReload = false) {
       trigger.setAttribute('aria-disabled', 'true');
       trigger.setAttribute('aria-busy', 'true');
       trigger.setAttribute('aria-label', 'Загрузка 3D-модели ' + name);
-      trigger.textContent = 'Загрузка 3D…';
+      trigger.textContent = 'Загрузка…';
 
       let showcase;
       try {
