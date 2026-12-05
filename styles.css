@@ -326,6 +326,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .project-details .stack { margin-top: .8rem; }
 .project-links { display: flex; align-items: center; gap: .35rem .55rem; flex-wrap: wrap; margin-top: auto; padding-top: .65rem; border-top: 1px solid var(--line); }
 .project-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 700; color: var(--hot); padding: .35rem .45rem; text-underline-offset: .3em; }
+.project-links a[href^='#showcase-'] { min-inline-size: min(100%, 7.8em); }
 .project-links a:hover { text-decoration: underline; }
 .project-links a[aria-busy='true'] { cursor: progress; }
 a.project-demo, .feature-body a.project-demo {

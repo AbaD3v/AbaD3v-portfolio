@@ -171,6 +171,7 @@ function enableCatalogPreview(onDemand) {
     const name = target.querySelector('h3').textContent;
     const originalText = link.textContent;
     const originalLabel = link.getAttribute('aria-label');
+    const openLabel = 'Открыть 3D';
 
     function showLink(text) {
       link.textContent = text;
@@ -195,11 +196,11 @@ function enableCatalogPreview(onDemand) {
       const href = location.href;
       latest = link;
       link.setAttribute('aria-busy', 'true');
-      showLink('Загрузка 3D…');
+      showLink('Загрузка…');
       let showcase;
       try { showcase = await getShowcase(onDemand); } catch {}
       link.removeAttribute('aria-busy');
-      if (link.hasAttribute('aria-haspopup')) showLink('Рассмотреть 3D');
+      if (link.hasAttribute('aria-haspopup')) showLink(openLabel);
       if (latest !== link || href !== location.href || result.hidden) return;
 
       try {
@@ -211,7 +212,7 @@ function enableCatalogPreview(onDemand) {
       link.click();
     }
 
-    showLink('Рассмотреть 3D');
+    showLink(openLabel);
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', openPreview, true);
     restore.push(restoreLink);
