@@ -179,8 +179,9 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
   border: 1px solid #40383e; border-radius: 8px; line-height: 1.35;
 }
 .project-jump a:hover { border-color: var(--hot); color: var(--hot); }
-.featured-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.85rem, 1.6vw, 1.4rem); }
+.featured-grid { container: showcase / inline-size; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.85rem, 1.6vw, 1.4rem); }
 .feature {
+  container: featured-card / inline-size;
   background: linear-gradient(125deg, #1c1d22, #15161a 62%);
   border: 1px solid #323037; border-radius: clamp(13px, 1.8vw, 22px); display: flex; flex-direction: column;
   grid-column: span 2; min-width: 0; overflow: hidden; transition: border-color .2s, box-shadow .2s;
@@ -408,6 +409,26 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .feature-moon { grid-column: 1 / -1; }
   .feature:not(.feature-moon) { grid-column: span 1; }
   .feature:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 931px) {
+  @container showcase (width < 52rem) {
+    .feature { grid-column: span 3; }
+    .feature-moon, .feature:last-child { grid-column: 1 / -1; }
+  }
+}
+@container showcase (width < 39rem) {
+  .feature-moon { grid-template-columns: minmax(0, 1fr); }
+  .feature-moon .feature-body { grid-area: 2 / 1; }
+  .feature-moon > .cover { grid-area: 1 / 1; border-bottom: 1px solid var(--line); border-left: 0; min-height: 268px; }
+}
+@container showcase (width < 34rem) {
+  .featured-grid > .feature { grid-column: 1 / -1; }
+}
+@container featured-card (width < 17rem) {
+  .feature-body, .feature-moon .feature-body { padding-inline: 6cqi; }
+  .feature-body h3 { font-size: min(clamp(1.375rem, calc(1.115rem + 1.15vw), 1.875rem), 13.5cqi); }
+  .feature-body .eyebrow { letter-spacing: .1em; }
+  .feature-moon .feature-body h3 { font-size: min(clamp(2.5rem, 5.4vw, 5rem), 19cqi); }
 }
 @media (orientation: landscape) and (min-width: 39em) and (max-width: 720px) {
   .filters { grid-template-columns: auto minmax(0, 1fr); }
