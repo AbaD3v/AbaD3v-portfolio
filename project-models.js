@@ -450,12 +450,13 @@ function drone(root) {
   place(parcel, labelFace, labelMaterial, 0, 0, .233);
   place(parcel, labelFace, labelMaterial, .298, 0, 0).rotation.y = Math.PI / 2;
 
+  const skidY = -.458, skidRadius = .029;
   for (const side of [-1, 1]) {
     const x = side * .295;
     const foot = side * .348;
-    strut(chassis, [x, -.08, -.35], [foot, -.458, -.28], .029, dark);
-    strut(chassis, [x, -.08, .23], [foot, -.458, .30], .029, dark);
-    strut(chassis, [foot, -.458, -.35], [foot, -.458, .375], .029, aluminum);
+    strut(chassis, [x, -.08, -.35], [foot, skidY, -.28], skidRadius, dark);
+    strut(chassis, [x, -.08, .23], [foot, skidY, .30], skidRadius, dark);
+    strut(chassis, [foot, skidY, -.35], [foot, skidY, .375], skidRadius, aluminum);
     block(chassis, .088, .035, .14, dark, foot, -.464, -.27);
     block(chassis, .088, .035, .14, dark, foot, -.464, .30);
   }
@@ -478,19 +479,59 @@ function drone(root) {
       }
       cylinder(rotor, .063, .073, dark, 0, .027);
       cylinder(rotor, .039, .013, aluminum, 0, .068);
-      rotors.push(rotor);
+      rotors.push({rotor, direction: Math.sign(x * z)});
     }
   }
   const landing = group(root, 0, -.62);
   landing.rotation.x = Math.PI / 2;
   ring(landing, 1.04, .008, blue);
   for (let i = 0; i < 4; i++) arc(landing, 1.15, .019, i * Math.PI / 2 + .22, .48, i === 1 ? orange : blue);
+
+  const deckY = -.618;
+  const landedY = deckY - skidY + skidRadius;
+  const deck = group(root, 0, deckY);
+  const deckMetal = surface(0x53627e, {metalness: .48, roughness: .39});
+  const deckPaint = surface(0xb4bfca, {metalness: .08, roughness: .79});
+  const guide = neon(0x74d5ff);
+  place(deck, new THREE.CylinderGeometry(.76, .79, .066, 8), dark, 0, -.033);
+  place(deck, new THREE.CylinderGeometry(.775, .775, .013, 8), deckMetal, 0, -.047);
+  place(deck, new THREE.RingGeometry(.655, .671, 48), deckPaint, 0, .001).rotation.x = -Math.PI / 2;
+  const shadowMap = texture(64, 64, (ctx, width, height) => {
+    const shade = ctx.createRadialGradient(32, 32, 3, 32, 32, 31);
+    shade.addColorStop(0, '#000');
+    shade.addColorStop(.45, '#000b');
+    shade.addColorStop(1, '#0000');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, width, height);
+  });
+  const shadowMaterial = new THREE.MeshBasicMaterial({
+    map: shadowMap, transparent: true, depthWrite: false,
+  });
+  const shadow = place(deck, new THREE.PlaneGeometry(.91, .66), shadowMaterial, 0, .002);
+  shadow.rotation.x = -Math.PI / 2;
+  for (const x of [-.31, .31]) {
+    for (const z of [-.43, .43]) {
+      block(deck, .152, .007, .023, deckPaint, x, .004, z);
+      block(deck, .023, .007, .108, deckPaint, x * 1.21, .004, z * .88);
+    }
+  }
+  for (const z of [-.58, .58]) block(deck, .10, .012, .034, guide, 0, .004, z);
+
   return t => {
-    chassis.position.y = .17 + Math.sin(t * 1.7) * .13;
-    chassis.rotation.z = Math.sin(t * 1.26) * .08;
-    cameraHead.rotation.y = Math.sin(t * .96) * .23;
+    const cycle = t % 8;
+    const phase = cycle * Math.PI / 4;
+    const descent = THREE.MathUtils.smoothstep(cycle, 1.35, 3.7);
+    const ascent = THREE.MathUtils.smoothstep(cycle, 4.7, 7.3);
+    const airborne = 1 - descent + ascent;
+    chassis.position.y = landedY + airborne * (.32 + Math.sin(phase) * .065);
+    chassis.rotation.z = airborne * Math.sin(phase * 2) * .072;
+    cameraHead.rotation.y = airborne * Math.sin(phase) * .23;
     landing.rotation.z = t * .18;
-    rotors.forEach((rotor, i) => { rotor.rotation.y = t * (i % 2 ? 15 : -15) + i * .72; });
+    shadow.scale.setScalar(1 + airborne * .28);
+    shadowMaterial.opacity = .68 - airborne * .43;
+    guide.emissiveIntensity = .34 + (1 - airborne) * (.36 + .21 * Math.cos(phase * 4));
+    const rotorAngle = t * 14 + 8 * Math.sin(phase);
+    rotors.forEach(({rotor, direction}, i) => { rotor.rotation.y = rotorAngle * direction + i * .72; });
   };
 }
 
