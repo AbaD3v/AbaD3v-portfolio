@@ -170,13 +170,33 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
 h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 1.11; letter-spacing: -.035em; font-weight: 760; text-wrap: balance; overflow-wrap: anywhere; }
 .inline-link, .feature-body a { color: var(--hot); font-weight: 700; text-underline-offset: .25em; }
 .inline-link:hover, .feature-body a:hover { text-decoration: underline; }
+.featured { container: showcase-section / inline-size; }
+.featured .section-head { align-items: center; }
 .showcase-actions {
-  display: flex; align-items: center; gap: .6rem 1.15rem; flex-wrap: wrap;
-  min-inline-size: 0; max-inline-size: 100%;
+  display: grid; grid-template-columns: minmax(0, max-content) minmax(50%, 1fr);
+  /* Allow two lines at the button's .875rem font size, including padding and border. */
+  grid-auto-rows: minmax(max(44px, calc(1.75lh + .4rem + 2px)), auto);
+  gap: .35rem .7rem; inline-size: min(100%, 17rem); flex: none; line-height: 1.2;
 }
-.showcase-actions .inline-link { display: grid; place-items: center; min-height: 44px; }
-.model-toggle { min-height: 44px; padding-inline: .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); font-size: .875rem; font-weight: 650; cursor: pointer; }
+.showcase-actions .inline-link {
+  display: grid; place-items: center; justify-self: start; min-block-size: 44px;
+}
+.model-toggle {
+  min-block-size: 44px; padding: .2rem .35rem; border: 1px solid #7a665e;
+  border-radius: 999px; background: var(--panel); color: var(--text); font-size: .875rem;
+  font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer;
+}
 .model-toggle:hover { border-color: var(--hot); }
+@container showcase-section (width < 17rem) {
+  .showcase-actions { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: .5rem; }
+}
+@container showcase-section (width < 11rem) {
+  .showcase-actions { grid-template-columns: minmax(0, 1fr); }
+  .model-toggle { justify-self: start; inline-size: min(100%, 10.5rem); padding-inline: .2rem; }
+}
+@container showcase-section (36rem <= width < 41rem) {
+  .showcase-actions { inline-size: min(100%, 14.7rem); column-gap: .55rem; }
+}
 .project-jump {
   margin-bottom: 1rem; border: 1px solid #3d3437; border-radius: 12px; background: #18171b;
 }
