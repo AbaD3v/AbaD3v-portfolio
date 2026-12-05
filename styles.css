@@ -558,9 +558,13 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 .model-open[aria-disabled='true'] { color: var(--muted); cursor: default; }
 .model-open[aria-busy='true'] { cursor: progress; }
 .model-inspector {
+  --inspector-height-limit: calc(100dvh - 24px);
+  --inspector-focus-gap: 6px;
   inset: 50dvh auto auto 50dvw; translate: -50% -50%;
-  width: min(940px, calc(100dvw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
-  margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 5.5rem; color: var(--text);
+  width: min(940px, calc(100dvw - 24px)); max-width: none; max-height: var(--inspector-height-limit);
+  margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain;
+  scroll-padding-block: calc(var(--inspector-header-height, 5.5rem) + var(--inspector-focus-gap)) var(--inspector-focus-gap);
+  color: var(--text);
   border: 1px solid #4c424b; border-radius: 18px; background: #17171c;
 }
 .model-inspector::backdrop { background: #09090bdc; backdrop-filter: blur(8px); }
@@ -594,7 +598,14 @@ html:has(.model-inspector[open]) { overflow: hidden; }
     radial-gradient(ellipse at center, var(--stage-light, #433448), var(--stage-dark, #1d1c27) 79%);
   border-block: 1px solid #4c424b;
 }
-.inspector-stage canvas { display: block; width: 100%; aspect-ratio: 11 / 7; max-height: min(55dvh, 588px); object-fit: contain; cursor: grab; touch-action: none; }
+.inspector-stage canvas {
+  --stage-height-limit: min(55dvh, 588px);
+  display: block; width: 100%; aspect-ratio: 11 / 7;
+  /* Leave room for the sticky header, focus gaps, and borders. */
+  max-height: min(var(--stage-height-limit), max(44px,
+    calc(var(--inspector-height-limit) - var(--inspector-header-height, 0px) - 2 * var(--inspector-focus-gap) - 4px)));
+  object-fit: contain; cursor: grab; touch-action: none;
+}
 .inspector-stage canvas:active { cursor: grabbing; }
 .inspector-stage canvas:focus-visible { outline-offset: -3px; }
 .inspector-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .75rem; padding: .85rem clamp(.9rem, 3vw, 1.4rem) .4rem; }
@@ -630,7 +641,7 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   }
   .inspector-header { grid-area: heading; border-bottom: 1px solid #4c424b; }
   .inspector-stage { grid-area: stage; display: grid; align-items: center; border: 0; border-inline-end: 1px solid #4c424b; }
-  .inspector-stage canvas { max-height: 66dvh; }
+  .inspector-stage canvas { --stage-height-limit: 66dvh; }
   .inspector-tools { grid-area: tools; align-content: start; padding-inline: .9rem; }
   .inspector-tools > .inspector-control { padding-inline: .5rem; }
   .inspector-zoom { flex-basis: 100%; gap: .35rem; }

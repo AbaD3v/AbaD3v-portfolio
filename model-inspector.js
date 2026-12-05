@@ -3,6 +3,7 @@ const initialView = {yaw: .22, pitch: .06, zoom: 1};
 export function createInspector(dialog, draw, onStateChange, scenes = []) {
   if (typeof dialog?.showModal !== 'function') return null;
 
+  const header = dialog.querySelector('.inspector-header');
   const title = dialog.querySelector('h2');
   const canvas = dialog.querySelector('canvas');
   const context = canvas.getContext('2d');
@@ -47,6 +48,8 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
 
   function resize() {
     if (!dialog.open) return;
+    const headerHeight = Math.ceil(header.getBoundingClientRect().height);
+    dialog.style.setProperty('--inspector-header-height', headerHeight + 'px');
     const {width, height} = canvas.getBoundingClientRect();
     const visibleWidth = Math.min(width, height * 11 / 7);
     const density = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -61,6 +64,7 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   if ('ResizeObserver' in window) {
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(canvas);
+    sizeObserver.observe(header, {box: 'border-box'});
   }
 
   function setPlaying(value) {

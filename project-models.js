@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js?v=portfolio-75';
+import {createInspector} from './model-inspector.js?v=portfolio-76';
 import {createMotionPreference} from './motion-preference.js?v=portfolio-14';
 
 const geometries = new Map();

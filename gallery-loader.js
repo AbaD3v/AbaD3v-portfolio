@@ -8,7 +8,7 @@ let showReloadOptions;
 let restoreCatalogLinks;
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-75');
+  const module = await import('./project-models.js?v=portfolio-76');
   try {
     return module.mountShowcase(projects, covers, {
       onDemand,
