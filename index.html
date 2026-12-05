@@ -19,7 +19,7 @@
   <link rel="preload" href="./assets/hero-atmosphere.webp" as="image">
   <link rel="stylesheet" href="./styles.css?v=portfolio-11">
   <script type="module" src="./site-navigation.js?v=portfolio-6"></script>
-  <script type="module" src="./portfolio.js?v=portfolio-10"></script>
+  <script type="module" src="./portfolio.js?v=portfolio-13"></script>
   <script type="module" src="./orbital.js?v=portfolio-11"></script>
   <script type="module" src="./gallery-loader.js?v=portfolio-12"></script>
 </head>
@@ -289,13 +289,456 @@
           </div>
         </div>
       </form>
-      <div id="project-list" class="project-list"></div>
+      <div id="project-list" class="project-list">
+        <article class="project" tabindex="-1" data-kind="ai" id="project-moon" data-categories="ai">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные</p>
+              <h3>MoonAI</h3>
+            </div>
+            <img class="catalog-poster cover-moon" src="./assets/models/moon.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Серия экспериментов с языковыми моделями. В веб-демо можно опробовать раннюю модель на 729 млн параметров. Другие версии и датасеты собраны на Hugging Face.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>React</li>
+              <li>TypeScript</li>
+              <li>Tauri</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://moonai-psi.vercel.app" aria-label="MoonAI · Открыть демо" class="project-demo">Открыть демо</a>
+            <a href="https://github.com/AbaD3v/moonai" aria-label="MoonAI · GitHub">GitHub</a>
+            <a href="#models" aria-label="MoonAI · Модели">Модели</a>
+            <a href="#showcase-moon" aria-label="MoonAI · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-neighbors" data-categories="web">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб</p>
+              <h3>Korshi.kz</h3>
+            </div>
+            <img class="catalog-poster cover-neighbors" src="./assets/models/neighbors.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Личный MVP для поиска соседей по аренде жилья. Опубликовал веб-версию и отдельно собрал демо чат-бота на Hugging Face.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Prisma</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://www.korshikz.space/" aria-label="Korshi.kz · Открыть Korshi.kz" class="project-demo">Открыть Korshi.kz</a>
+            <a href="https://github.com/AbaD3v/korshikz" aria-label="Korshi.kz · Код MVP">Код MVP</a>
+            <a href="https://github.com/AbaD3v/korshi" aria-label="Korshi.kz · Ранняя версия">Ранняя версия</a>
+            <a href="https://huggingface.co/spaces/AbaD3v/korshikz-chatbot" aria-label="Korshi.kz · Чат-бот">Чат-бот</a>
+            <a href="#showcase-neighbors" aria-label="Korshi.kz · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-dida" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>DidaType</h3>
+            </div>
+            <img class="catalog-poster cover-dida" src="./assets/models/dida.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Тренажёр для проверки скорости и точности печати. После теста показывает результат по скорости и ошибкам.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Supabase</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://dida-type.vercel.app" aria-label="DidaType · Пройти тест" class="project-demo">Пройти тест</a>
+            <a href="https://github.com/AbaD3v/DidaType" aria-label="DidaType · GitHub">GitHub</a>
+            <a href="#showcase-dida" aria-label="DidaType · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-flight" data-categories="web">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб</p>
+              <h3>Q’fly</h3>
+            </div>
+            <img class="catalog-poster cover-flight" src="./assets/models/flight.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Веб-проект для сервиса доставки небольших посылок дронами в Астане. В интерфейсе можно посмотреть, как устроена доставка, и открыть карту.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Supabase</li>
+              <li>2GIS</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://qfly.vercel.app" aria-label="Q’fly · Открыть Q’fly" class="project-demo">Открыть Q’fly</a>
+            <a href="https://github.com/AbaD3v/qfly" aria-label="Q’fly · GitHub">GitHub</a>
+            <a href="#showcase-flight" aria-label="Q’fly · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-shop" data-categories="web">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб</p>
+              <h3>SmartShop</h3>
+            </div>
+            <img class="catalog-poster cover-shop" src="./assets/models/shop.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Интернет-магазин смартфонов. Покупатель может выбрать товар в каталоге, добавить его в корзину и оформить самовывоз. Пункты выдачи собраны на карте.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>Supabase</li>
+              <li>Leaflet</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://smart-shop-eta-five.vercel.app" aria-label="SmartShop · Открыть магазин" class="project-demo">Открыть магазин</a>
+            <a href="https://github.com/AbaD3v/SmartShop" aria-label="SmartShop · GitHub">GitHub</a>
+            <a href="#showcase-shop" aria-label="SmartShop · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="ai" id="project-civic" data-categories="ai web">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные · Веб</p>
+              <h3>Democracy.kz AI</h3>
+            </div>
+            <img class="catalog-poster cover-civic" src="./assets/models/civic.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Бэкенд чат-бота ищет данные в Supabase и передаёт их Gemini для формирования ответа. Ответы поступают пользователю по мере генерации.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Python</li>
+              <li>FastAPI</li>
+              <li>Supabase</li>
+              <li>Gemini</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/DemocracyKzAI" aria-label="Democracy.kz AI · GitHub">GitHub</a>
+            <a href="#showcase-civic" aria-label="Democracy.kz AI · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-kindergarten" data-categories="web" data-aliases="Ak Bota Ак-Бота">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб</p>
+              <h3>Ақ-Бота</h3>
+            </div>
+            <img class="catalog-poster cover-kindergarten" src="./assets/models/kindergarten.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Двуязычный сайт детского сада, который я сделал на заказ. Родители могут узнать о группах и кружках и найти материалы детского сада.</p>
+          </div>
+          <div class="project-links">
+            <a href="https://aq-bota.kz/" aria-label="Ақ-Бота · Открыть сайт" class="project-demo">Открыть сайт</a>
+            <a href="https://github.com/AbaD3v/Aq-bota" aria-label="Ақ-Бота · GitHub">GitHub</a>
+            <a href="#showcase-kindergarten" aria-label="Ақ-Бота · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="ai" id="project-chat" data-categories="ai web">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные · Веб</p>
+              <h3>EvoMind</h3>
+            </div>
+            <img class="catalog-poster cover-chat" src="./assets/models/chat.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Веб-интерфейс для общения с MoonAI на базе Qwen3. История диалогов позволяет возвращаться к предыдущим беседам.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>JavaScript</li>
+              <li>MoonAI</li>
+              <li>Qwen3</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://evomind-two.vercel.app" aria-label="EvoMind · Открыть чат" class="project-demo">Открыть чат</a>
+            <a href="https://github.com/AbaD3v/EvoMind" aria-label="EvoMind · GitHub">GitHub</a>
+            <a href="https://huggingface.co/spaces/AbaD3v/MoonAI-8B_qlora_Qwen3" aria-label="EvoMind · Модель на Hugging Face">Модель на Hugging Face</a>
+            <a href="#showcase-chat" aria-label="EvoMind · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-sql" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>CodeProof SQL</h3>
+            </div>
+            <img class="catalog-poster cover-sql" src="./assets/models/sql.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Практикум из 15 задач на пяти связанных таблицах интернет-магазина. Запросы выполняются в браузере, а ответы проверяются на нескольких наборах данных.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>SQLite</li>
+              <li>WebAssembly</li>
+              <li>CodeMirror</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/AbaD3v-AIU" aria-label="CodeProof SQL · GitHub">GitHub</a>
+            <a href="#showcase-sql" aria-label="CodeProof SQL · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="ai" id="project-voice" data-categories="ai edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные · Обучение</p>
+              <h3>Voxa</h3>
+            </div>
+            <img class="catalog-poster cover-voice" src="./assets/models/voice.webp" alt="" width="96" height="64" loading="lazy" decoding="async">
+          </header>
+          <div class="project-details">
+            <p>Голосовой тренажёр русского, английского и казахского. Можно выбрать сценарий, например собеседование или путешествие, поговорить с ИИ и разобрать ошибки после диалога. Моя роль — основатель и ведущий разработчик.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>React</li>
+              <li>FastAPI</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://aba-d3v-frontend.vercel.app" aria-label="Voxa · Открыть Voxa" class="project-demo">Открыть Voxa</a>
+            <a href="https://github.com/AbaD3v/AbaD3v-Frontend" aria-label="Voxa · GitHub">GitHub</a>
+            <a href="https://huggingface.co/spaces/AbaD3v/voxa-voice-engine" aria-label="Voxa · Голосовой движок">Голосовой движок</a>
+            <a href="#showcase-voice" aria-label="Voxa · К 3D-сцене">К 3D-сцене</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="ai" id="project-agro" data-categories="ai">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные</p>
+              <h3>AgroAI</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Платформа для анализа заявок на сельхозсубсидии. Подготавливает данные, рассчитывает оценку заявок с помощью CatBoost и анализирует их с Qwen 2.5 через Ollama.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>Python</li>
+              <li>CatBoost</li>
+              <li>Qwen</li>
+              <li>Ollama</li>
+            </ul>
+            <div class="cover catalog-cover cover-agro" data-model="agro">
+              <img class="project-poster" src="./assets/models/agro.webp" width="660" height="420" alt="" loading="lazy" decoding="async">
+              <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
+              <button class="model-open" type="button" hidden="" aria-haspopup="dialog" aria-controls="model-inspector">Рассмотреть 3D</button>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/AgroAI" aria-label="AgroAI · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" id="project-bilim" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>BilimShare</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Платформа для обмена учебными материалами. Пользователи могут делиться ресурсами и обсуждать их.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>React</li>
+              <li>Vite</li>
+              <li>Supabase</li>
+            </ul>
+            <div class="cover catalog-cover cover-bilim" data-model="bilim">
+              <img class="project-poster" src="./assets/models/bilim.webp" width="660" height="420" alt="" loading="lazy" decoding="async">
+              <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
+              <button class="model-open" type="button" hidden="" aria-haspopup="dialog" aria-controls="model-inspector">Рассмотреть 3D</button>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://aba-app-gules.vercel.app" aria-label="BilimShare · Открыть BilimShare" class="project-demo">Открыть BilimShare</a>
+            <a href="https://github.com/AbaD3v/aba-app" aria-label="BilimShare · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>English Course</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Учебная платформа по английскому языку с уроками, распределёнными по уровням.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Supabase</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://english-course-pied.vercel.app" aria-label="English Course · Открыть курс" class="project-demo">Открыть курс</a>
+            <a href="https://github.com/AbaD3v/english-course" aria-label="English Course · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>Байт — Жүйелік программалау</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Учебный сайт по системному программированию на казахском языке.</p>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="web" data-categories="web edu">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Веб · Обучение</p>
+              <h3>Саясаттану — Тест</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Веб-тест по политологии на казахском языке.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>HTML</li>
+              <li>JavaScript</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://project-zlsaf.vercel.app" aria-label="Саясаттану — Тест · Пройти тест" class="project-demo">Пройти тест</a>
+            <a href="https://github.com/AbaD3v/-" aria-label="Саясаттану — Тест · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>Platonus Bot</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Telegram-бот для мониторинга доступности Platonus.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Python</li>
+              <li>Telegram</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/platonusbot" aria-label="Platonus Bot · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="ai" data-categories="ai">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">ИИ и данные</p>
+              <h3>AbaCode</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Эксперименты на Python со скриптами для работы с моделями.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Python</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/AbaCode" aria-label="AbaCode · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" id="project-apex" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>Apex Drift Simulator</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Игровой проект про дрифт для Яндекс Игр.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Unity</li>
+            </ul>
+            <div class="cover catalog-cover cover-apex" data-model="apex">
+              <img class="project-poster" src="./assets/models/apex.webp" width="660" height="420" alt="" loading="lazy" decoding="async">
+              <canvas class="project-canvas" width="660" height="420" aria-hidden="true"></canvas>
+              <button class="model-open" type="button" hidden="" aria-haspopup="dialog" aria-controls="model-inspector">Рассмотреть 3D</button>
+            </div>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/Apex_Drift_Simulator" aria-label="Apex Drift Simulator · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>Any</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Прототип браузерной многопользовательской игры.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Node.js</li>
+              <li>Express</li>
+              <li>Socket.IO</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/Any" aria-label="Any · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>Ad</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Игровой прототип для браузера.</p>
+            <ul class="stack" aria-label="Технологии">
+              <li>Node.js</li>
+              <li>Express</li>
+              <li>Socket.IO</li>
+            </ul>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/Ad" aria-label="Ad · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>online</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Репозиторий без опубликованного кода.</p>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/online" aria-label="online · GitHub">GitHub</a>
+          </div>
+        </article>
+        <article class="project" tabindex="-1" data-kind="other" data-categories="other">
+          <header class="project-heading">
+            <div>
+              <p class="project-kind">Другие</p>
+              <h3>ServerChecker</h3>
+            </div>
+          </header>
+          <div class="project-details">
+            <p>Репозиторий без опубликованного кода.</p>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/AbaD3v/ServerChecker" aria-label="ServerChecker · GitHub">GitHub</a>
+          </div>
+        </article>
+      </div>
       <div class="empty" id="empty" hidden>
         <h3>Нет совпадений</h3>
         <p>Попробуйте другой запрос или сбросьте фильтры.</p>
         <button class="catalog-reset" id="empty-reset" type="button">Показать все проекты</button>
       </div>
-      <noscript><p>Включите JavaScript для просмотра каталога или откройте проекты на <a href="https://github.com/AbaD3v?tab=repositories">GitHub</a> и <a href="https://huggingface.co/AbaD3v">Hugging Face</a>.</p></noscript>
     </section>
     <section class="models section wrap" id="models" aria-labelledby="models-title">
       <div class="section-head">
