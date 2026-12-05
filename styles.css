@@ -523,12 +523,26 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .inspector-header, .inspector-tools { gap: .45rem; }
   .inspector-zoom { flex-basis: 100%; gap: .35rem; }
 }
-@media (max-width: 23.5em) {
+@media (max-width: 23.5em), (orientation: landscape) and (min-width: 39em) and (max-height: 500px) {
   .inspector-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .inspector-zoom label { grid-area: 1 / 1 / 2 / 3; }
   .inspector-zoom output { grid-area: 1 / 3; min-width: 0; }
   .inspector-zoom [data-zoom='10'] { justify-self: end; }
   .inspector-zoom input { width: 100%; }
+}
+@media (orientation: landscape) and (min-width: 39em) and (max-height: 500px) {
+  .model-inspector[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, .76fr);
+    grid-template-areas: 'heading heading' 'stage tools' 'stage help';
+  }
+  .inspector-header { grid-area: heading; border-bottom: 1px solid #4c424b; }
+  .inspector-stage { grid-area: stage; display: grid; align-items: center; border: 0; border-inline-end: 1px solid #4c424b; }
+  .inspector-stage canvas { max-height: 66dvh; }
+  .inspector-tools { grid-area: tools; align-content: start; padding-inline: .9rem; }
+  .inspector-tools > .inspector-control { padding-inline: .5rem; }
+  .inspector-zoom { flex-basis: 100%; gap: .35rem; }
+  .inspector-help { grid-area: help; padding-inline: .9rem; line-height: 1.5; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
