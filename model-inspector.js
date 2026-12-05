@@ -194,8 +194,24 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
     pinch = null;
     setPlaying(false);
     const focusTarget = source?.hidden ? source.closest('article') : source;
-    focusTarget?.focus({preventScroll: true});
     source = null;
+    if (!focusTarget) return;
+    focusTarget.focus({preventScroll: true});
+    if (document.activeElement !== focusTarget) return;
+
+    const {top, bottom, left, right} = focusTarget.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const viewportLeft = viewport?.offsetLeft ?? 0;
+    const style = getComputedStyle(focusTarget);
+    const outline = (parseFloat(style.outlineWidth) || 0) + Math.max(0, parseFloat(style.outlineOffset) || 0);
+    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const clippedInline = left < viewportLeft + outline || right + outline > viewportLeft + (viewport?.width ?? window.innerWidth);
+    if (top < Math.max(viewportTop + outline, scrollPadding) ||
+        bottom + outline > viewportTop + (viewport?.height ?? window.innerHeight) || clippedInline) {
+      const isCard = focusTarget.matches('article');
+      focusTarget.scrollIntoView({block: isCard ? 'nearest' : 'center', inline: clippedInline && !isCard ? 'center' : 'nearest'});
+    }
   });
 
   return {
