@@ -8,7 +8,7 @@ let showReloadOptions;
 let restoreCatalogLinks;
 
 async function loadShowcase(onDemand = false) {
-  const module = await import('./project-models.js?v=portfolio-47');
+  const module = await import('./project-models.js?v=portfolio-49');
   try {
     return module.mountShowcase(projects, covers, {
       onDemand,
@@ -76,7 +76,7 @@ function enableOnDemand(needsReload = false) {
     trigger.hidden = false;
     trigger.addEventListener('click', async () => {
       if (article.hidden || trigger.getAttribute('aria-disabled') === 'true') return;
-      if (navigator.onLine === false) {
+      if (navigator.onLine === false && (needsReload || !renderer)) {
         if (needsReload) {
           trigger.setAttribute('aria-label', 'Обновить страницу для 3D-модели ' + name + ' после подключения к интернету');
         } else {
@@ -119,6 +119,46 @@ function enableOnDemand(needsReload = false) {
   }
   if (needsReload) requireReload();
   return requireReload;
+}
+
+function enableGalleryStart() {
+  const button = projects.querySelector('.model-toggle');
+  let needsReload = false;
+  button.textContent = 'Запустить 3D';
+  button.hidden = false;
+
+  async function start() {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    if (navigator.onLine === false && (needsReload || !renderer)) {
+      if (!needsReload) button.textContent = 'Повторить 3D';
+      return;
+    }
+    if (needsReload) {
+      location.reload();
+      return;
+    }
+    button.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
+    button.textContent = 'Загрузка 3D…';
+    try {
+      const showcase = await getShowcase(true);
+      if (!showcase) {
+        button.textContent = '3D недоступно';
+        return;
+      }
+      if (showcase.startPreviews()) button.removeEventListener('click', start);
+      else button.textContent = 'Повторить 3D';
+      button.removeAttribute('aria-disabled');
+    } catch {
+      needsReload = true;
+      button.textContent = 'Обновить страницу';
+      button.removeAttribute('aria-disabled');
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
+  }
+
+  button.addEventListener('click', start);
 }
 
 function enableCatalogPreview(onDemand) {
@@ -224,14 +264,18 @@ function observeCovers() {
 
 if (projects && covers.length) {
   const retry = takeRetryCover();
-  const onDemand = !!retry || Boolean(navigator.connection?.saveData);
   const canObserve = 'IntersectionObserver' in window;
+  const saveData = Boolean(navigator.connection?.saveData);
+  const manualPreviews = !retry && !saveData && canObserve && canOpenModel
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const onDemand = Boolean(retry || saveData || manualPreviews);
   if (canOpenModel && (onDemand || canObserve)) restoreCatalogLinks = enableCatalogPreview(onDemand);
   if (onDemand) {
     if (canOpenModel) {
       showReloadOptions = enableOnDemand();
       retry?.querySelector('.model-open').click();
     }
+    if (manualPreviews) enableGalleryStart();
   } else if (canObserve) {
     observeCovers();
   }

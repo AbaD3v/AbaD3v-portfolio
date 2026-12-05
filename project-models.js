@@ -1213,6 +1213,7 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
   let frame = 0;
   let previous = 0;
   let available = true;
+  let observer;
 
   function draw(art, context, width, height, time, yaw, pitch, zoom, lift) {
     if (!available) return;
@@ -1278,7 +1279,7 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
 
   function sync() {
     const paused = motion.paused;
-    button.textContent = paused ? 'Запустить 3D' : 'Пауза 3D';
+    if (observer) button.textContent = paused ? 'Запустить 3D' : 'Пауза 3D';
     const animating = inspector?.open ? inspector.playing : !paused && visible.size;
     if (available && animating && !document.hidden) {
       if (!frame) frame = requestAnimationFrame(advance);
@@ -1318,7 +1319,7 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
     return true;
   }
 
-  const observer = onDemand ? null : new IntersectionObserver(entries => {
+  function updateVisibleCovers(entries) {
     if (!available) return;
     for (const entry of entries) {
       const cover = entry.target;
@@ -1336,11 +1337,14 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
       visible.add(card);
     }
     sync();
-  }, {rootMargin: '30px'});
+  }
 
-  if (observer) {
+  function observePreviews() {
+    if (observer) return;
+    observer = new IntersectionObserver(updateVisibleCovers, {rootMargin: '30px'});
     for (const cover of covers) {
-      if (inspector) {
+      // On-demand cover actions are already owned by the loader.
+      if (!onDemand && inspector) {
         const trigger = cover.querySelector('.model-open');
         const name = cover.closest('article').querySelector('h3').textContent;
         trigger.setAttribute('aria-label', 'Рассмотреть 3D-модель ' + name);
@@ -1359,6 +1363,19 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
         if (card) card.tiltX = card.tiltY = 0;
       });
     }
+    button.addEventListener('click', () => {
+      motion.toggle();
+      sync();
+    });
+  }
+
+  function startPreviews() {
+    if (!available) return false;
+    observePreviews();
+    if (motion.paused) motion.toggle();
+    button.hidden = false;
+    sync();
+    return true;
   }
 
   document.addEventListener('visibilitychange', sync);
@@ -1367,10 +1384,6 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
   });
   motion.onSystemChange(() => {
     if (motion.paused) inspector?.pause();
-    sync();
-  });
-  button.addEventListener('click', () => {
-    motion.toggle();
     sync();
   });
   renderer.domElement.addEventListener('webglcontextlost', () => {
@@ -1387,8 +1400,10 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
       }
     }
     inspector?.close();
-    button.hidden = true;
-    if (focus === button) section.querySelector('a[href="#catalog"]').focus({preventScroll: true});
+    if (observer) {
+      button.hidden = true;
+      if (focus === button) section.querySelector('a[href="#catalog"]').focus({preventScroll: true});
+    }
     sync();
     onAvailabilityChange?.(false);
   });
@@ -1402,5 +1417,6 @@ export function mountShowcase(section, covers, {onDemand = false, onAvailability
     }
     onAvailabilityChange?.(true);
   });
-  return {openModel};
+  if (!onDemand) observePreviews();
+  return {openModel, startPreviews};
 }
