@@ -184,10 +184,10 @@ function moon(root, lunarImage) {
   };
 }
 
-function house(parent, x, y, z, wallColor, roofColor, size = 1) {
+function house(parent, x, y, z, wallColor, roofColor, size = 1, {glass = neon(0xffdcac), framedWindows = false} = {}) {
   const home = group(parent, x, y, z);
   const wall = surface(wallColor), roof = surface(roofColor);
-  const glass = neon(0xffdcac), door = surface(0x353846), stone = surface(0xc3b5a4);
+  const door = surface(0x353846), stone = surface(0xc3b5a4);
   block(home, .82, .64, .72, wall, 0, .32);
   block(home, .86, .09, .76, stone, 0, .045);
   const gable = new THREE.Shape();
@@ -207,40 +207,88 @@ function house(parent, x, y, z, wallColor, roofColor, size = 1) {
   bevel(home, .20, .33, .038, .018, door, 0, .19, .381);
   block(home, .26, .07, .15, stone, 0, .039, .442);
   globe(home, .018, glass, .055, .185, .413);
-  for (const u of [-.25, .25]) {
-    block(home, .177, .177, .028, door, u, .435, .373);
-    block(home, .14, .14, .022, glass, u, .435, .389);
-    block(home, .014, .14, .015, door, u, .435, .405);
-    block(home, .14, .011, .015, door, u, .435, .406);
-    block(home, .20, .022, .06, stone, u, .343, .398);
+  function addWindow(facade, offset) {
+    block(facade, .177, .177, .028, door, offset, .435, .373);
+    block(facade, .14, .14, .022, glass, offset, .435, .389);
+    block(facade, .014, .14, .015, door, offset, .435, .405);
+    block(facade, .14, .011, .015, door, offset, .435, .406);
+    block(facade, .20, .022, .06, stone, offset, .343, .398);
   }
-  block(home, .03, .18, .26, glass, .421, .4, .02);
+  for (const offset of [-.25, .25]) addWindow(home, offset);
+  if (framedWindows) {
+    const rear = group(home);
+    rear.rotation.y = Math.PI;
+    addWindow(rear, 0);
+    for (const side of [-1, 1]) {
+      const frame = group(home, side * .42, .435);
+      frame.rotation.y = side * Math.PI / 2;
+      block(frame, .23, .16, .018, door);
+      block(frame, .192, .126, .012, glass, 0, 0, .014);
+      block(frame, .012, .126, .009, door, 0, 0, .023);
+    }
+  } else {
+    block(home, .03, .18, .26, glass, .421, .4, .02);
+  }
   home.scale.setScalar(size);
   return home;
 }
 
 function neighbors(root) {
-  const platform = cylinder(root, 1.46, .12, surface(0x204339), 0, -.57);
+  const neighborhood = group(root, 0, .28);
+  const platform = cylinder(neighborhood, 1.46, .12, surface(0x204339), 0, -.57);
   platform.scale.z = .75;
-  const trim = ring(root, 1.37, .017, surface(0x76ad98, {metalness: .37}), 0, -.593);
+  const trim = ring(neighborhood, 1.457, .014, surface(0x76ad98, {metalness: .37}), 0, -.552);
   trim.rotation.x = Math.PI / 2;
-  trim.scale.y = .78;
+  trim.scale.y = .75;
+  const windows = [neon(0xffdfac), neon(0xffbd86)];
   const homes = [
-    house(root, -.66, -.51, .14, 0x87c5a9, 0x276e5c),
-    house(root, .65, -.51, -.12, 0xe3a980, 0xb06051),
+    house(neighborhood, -.66, -.51, .14, 0x87c5a9, 0x276e5c, 1, {glass: windows[0], framedWindows: true}),
+    house(neighborhood, .65, -.51, -.12, 0xe3a980, 0xb06051, 1, {glass: windows[1], framedWindows: true}),
   ];
   homes[0].rotation.y = -.22;
   homes[1].rotation.y = .27;
-  const routePoints = [new THREE.Vector3(-.66, -.48, .55), new THREE.Vector3(-.23, -.45, .81),
-    new THREE.Vector3(.32, -.45, .71), new THREE.Vector3(.65, -.48, .32)];
+
+  const leaves = new THREE.IcosahedronGeometry(.14, 1);
+  const bark = surface(0x594337);
+  const foliage = surface(0x509d6f);
+  for (const [x, z, size] of [[-1.13,-.34,1], [1.13,.45,.84]]) {
+    const tree = group(neighborhood, x, -.51, z);
+    cylinder(tree, .022, .21, bark, 0, .105);
+    const canopy = place(tree, leaves, foliage, 0, .25);
+    canopy.scale.y = 1.24;
+    tree.scale.setScalar(size);
+  }
+
+  const routePoints = [new THREE.Vector3(-.756, -.488, .604), new THREE.Vector3(-.24, -.488, .82),
+    new THREE.Vector3(.30, -.488, .72), new THREE.Vector3(.773, -.488, .354)];
   const route = new THREE.CatmullRomCurve3(routePoints);
-  place(root, new THREE.TubeGeometry(route, 24, .027, 8), neon(0x98f2c6));
-  const indicator = group(root);
-  const light = neon(0xffcb9a);
-  const halo = ring(indicator, .085, .012, light, 0, .018);
+  place(neighborhood, new THREE.TubeGeometry(route, 32, .022, 8), surface(0x5a9a85));
+  const indicator = group(neighborhood);
+  const light = neon(0xffd19a);
+  const halo = ring(indicator, .091, .011, light, 0, .037);
   halo.rotation.x = Math.PI / 2;
-  place(indicator, new THREE.OctahedronGeometry(.053), light, 0, .125);
-  return t => indicator.position.copy(route.getPointAt((Math.sin(t * .9) + 1) / 2));
+  const beacon = place(indicator, new THREE.OctahedronGeometry(.074), light, 0, .122);
+  const trailLight = neon(0x8af7c4);
+  const trail = Array.from({length: 5}, (_, i) => {
+    const point = globe(neighborhood, .036, trailLight);
+    point.scale.setScalar(1 - i * .125);
+    return point;
+  });
+  return t => {
+    const phase = t * .9;
+    const fraction = .5 + .5 * Math.sin(phase);
+    route.getPointAt(fraction, indicator.position);
+    beacon.rotation.y = phase * 2;
+    beacon.position.y = .122 + .018 * Math.cos(phase * 2);
+    light.emissiveIntensity = .66 + .32 * Math.sin(phase) ** 2;
+    windows[0].emissiveIntensity = .23 + .88 * (1 - fraction) ** 5;
+    windows[1].emissiveIntensity = .23 + .88 * fraction ** 5;
+    trail.forEach((point, i) => {
+      const position = .5 + .5 * Math.sin(phase - (i + 1) * .15);
+      route.getPointAt(position, point.position);
+      point.position.y += .048;
+    });
+  };
 }
 
 function keyboard(root) {
