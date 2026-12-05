@@ -9,11 +9,13 @@ export function createInspector(dialog, draw, onStateChange) {
   if (!context) return null;
 
   const zoom = dialog.querySelector('input[type="range"]');
+  const zoomReadout = dialog.querySelector('output');
   const play = dialog.querySelector('[data-play]');
   const view = {...initialView};
   let selected = null;
   let source = null;
-  let pointer = null;
+  const pointers = new Map();
+  let pinch = null;
   let time = 0;
   let playing = false;
 
@@ -35,48 +37,82 @@ export function createInspector(dialog, draw, onStateChange) {
 
   function reset() {
     Object.assign(view, initialView);
-    zoom.value = String(Math.round(initialView.zoom * 100));
+    setZoom(initialView.zoom * 100);
+  }
+
+  function setZoom(value) {
+    const percent = Math.round(Math.max(Number(zoom.min), Math.min(Number(zoom.max), value)));
+    view.zoom = percent / 100;
+    zoom.value = String(percent);
+    zoom.setAttribute('aria-valuetext', percent + '%');
+    zoomReadout.value = percent + '%';
+    paint();
+  }
+
+  function pinchDistance() {
+    const [first, second] = pointers.values();
+    return Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+  }
+
+  function pauseRotation() {
+    if (playing) setPlaying(false);
   }
 
   function endDrag(event) {
-    if (pointer?.id === event.pointerId) pointer = null;
+    if (pointers.delete(event.pointerId)) pinch = null;
   }
 
-  zoom.addEventListener('input', () => {
-    view.zoom = Number(zoom.value) / 100;
-    paint();
-  });
+  zoom.addEventListener('input', () => setZoom(Number(zoom.value)));
+  for (const button of dialog.querySelectorAll('[data-zoom]')) {
+    button.addEventListener('click', () => setZoom(Number(zoom.value) + Number(button.dataset.zoom)));
+  }
   canvas.addEventListener('pointerdown', event => {
-    if (pointer || event.button !== 0) return;
-    pointer = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    if (event.button !== 0 || pointers.size >= 2) return;
+    pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
     canvas.setPointerCapture(event.pointerId);
+    pauseRotation();
+    if (pointers.size === 2) pinch = {distance: pinchDistance(), zoom: Number(zoom.value)};
   });
   canvas.addEventListener('pointermove', event => {
-    if (pointer?.id !== event.pointerId) return;
-    turn((event.clientX - pointer.x) * .012, (event.clientY - pointer.y) * .010);
-    pointer = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+    if (pinch) {
+      setZoom(pinch.zoom * pinchDistance() / pinch.distance);
+    } else {
+      turn((event.clientX - previous.x) * .012, (event.clientY - previous.y) * .010);
+    }
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     canvas.addEventListener(event, endDrag);
   }
+  const directions = {
+    ArrowLeft: [-.16, 0],
+    ArrowRight: [.16, 0],
+    ArrowUp: [0, -.12],
+    ArrowDown: [0, .12],
+  };
+  const zoomKeys = {'+': 10, '=': 10, '-': -10};
   canvas.addEventListener('keydown', event => {
-    const directions = {
-      ArrowLeft: [-.16, 0],
-      ArrowRight: [.16, 0],
-      ArrowUp: [0, -.12],
-      ArrowDown: [0, .12],
-    };
     const direction = directions[event.key];
-    if (!direction) return;
+    const zoomStep = zoomKeys[event.key];
+    if (!direction && !zoomStep && event.key !== 'Home') return;
     event.preventDefault();
-    turn(...direction);
+    pauseRotation();
+    if (direction) turn(...direction);
+    else if (zoomStep) setZoom(Number(zoom.value) + zoomStep);
+    else reset();
   });
-  dialog.querySelector('[data-reset]').addEventListener('click', () => { reset(); paint(); });
+  dialog.querySelector('[data-reset]').addEventListener('click', () => {
+    pauseRotation();
+    reset();
+  });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   play.addEventListener('click', () => setPlaying(!playing));
   dialog.addEventListener('close', () => {
     selected = null;
-    pointer = null;
+    pointers.clear();
+    pinch = null;
     setPlaying(false);
     source?.focus({preventScroll: true});
     source = null;
@@ -85,7 +121,7 @@ export function createInspector(dialog, draw, onStateChange) {
   return {
     get open() { return dialog.open; },
     get playing() { return playing; },
-    show(card, name, trigger, autoplay) {
+    show(card, name, trigger) {
       if (dialog.open) return;
       selected = card;
       time = card.time;
@@ -97,13 +133,13 @@ export function createInspector(dialog, draw, onStateChange) {
       }
       reset();
       dialog.showModal();
-      setPlaying(autoplay);
+      setPlaying(false);
       paint();
     },
     advance(elapsed) {
       if (!playing) return;
       time += elapsed;
-      paint();
+      turn(elapsed * .45, 0);
     },
     refresh(card) { if (selected === card) paint(); },
     pause() { if (dialog.open) setPlaying(false); },

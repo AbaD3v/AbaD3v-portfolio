@@ -8,11 +8,12 @@
   <title>Маметжан Абзал — AbaD3v</title>
   <link rel="icon" href="./assets/mark.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=portfolio-4">
+  <link rel="preload" href="./assets/hero-atmosphere.webp" as="image">
+  <link rel="stylesheet" href="./styles.css?v=portfolio-5">
   <script type="module" src="./site-navigation.js"></script>
   <script type="module" src="./portfolio.js?v=portfolio-3"></script>
   <script type="module" src="./orbital.js?v=atmosphere"></script>
-  <script type="module" src="./project-models.js"></script>
+  <script type="module" src="./gallery-loader.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Перейти к содержимому</a>
@@ -351,11 +352,17 @@
       <canvas width="924" height="588" tabindex="0" aria-label="Вращение модели клавишами со стрелками" aria-describedby="inspector-help"></canvas>
     </div>
     <div class="inspector-tools">
-      <label class="inspector-zoom">Масштаб <input type="range" min="75" max="165" value="115" step="5"></label>
-      <button class="inspector-control" type="button" data-play aria-pressed="false">Анимация</button>
+      <div class="inspector-zoom">
+        <label for="inspector-zoom">Масштаб</label>
+        <button class="inspector-control zoom-step" type="button" data-zoom="-10" aria-label="Уменьшить масштаб">−</button>
+        <input type="range" id="inspector-zoom" min="75" max="165" value="115">
+        <button class="inspector-control zoom-step" type="button" data-zoom="10" aria-label="Увеличить масштаб">+</button>
+        <output for="inspector-zoom" aria-hidden="true">115%</output>
+      </div>
+      <button class="inspector-control" type="button" data-play aria-pressed="false">Автовращение</button>
       <button class="inspector-control" type="button" data-reset>Сбросить вид</button>
     </div>
-    <p class="inspector-help" id="inspector-help">Потяните модель мышью или пальцем. С клавиатуры её можно повернуть стрелками.</p>
+    <p class="inspector-help" id="inspector-help">Потяните модель, чтобы повернуть. Масштаб меняется ползунком или двумя пальцами. На клавиатуре используйте стрелки и клавиши + и −.</p>
   </dialog>
 </body>
 </html>

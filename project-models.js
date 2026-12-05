@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createInspector} from './model-inspector.js';
+import {createInspector} from './model-inspector.js?v=portfolio-5';
 
 function surface(color, options = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: .47, metalness: .15, ...options });
@@ -792,13 +792,14 @@ function studioReflection(renderer) {
 function mountShowcase(section) {
   const button = section.querySelector('.model-toggle');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 720px)');
+  const saveData = Boolean(navigator.connection?.saveData);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   } catch {
     return;
   }
-  renderer.setSize(660, 420, false);
   renderer.setClearAlpha(0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
@@ -809,7 +810,6 @@ function mountShowcase(section) {
   const lunarImage = typeof Image === 'function' ? new Image() : null;
   if (lunarImage) {
     // NASA Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720/).
-    lunarImage.src = './assets/models/lunar-surface.webp';
     lunarImage.addEventListener('load', () => {
       const cover = section.querySelector('[data-model="moon"]');
       const card = cards.get(cover);
@@ -819,7 +819,7 @@ function mountShowcase(section) {
       });
     }, {once: true});
   }
-  let paused = motion.matches;
+  let paused = motion.matches || saveData;
   let frame = 0;
   let previous = 0;
 
@@ -848,12 +848,20 @@ function mountShowcase(section) {
     const yaw = Math.sin(card.time * .52) * .43 + card.tiltX;
     const pitch = Math.sin(card.time * .7 + .5) * .075 + card.tiltY;
     const lift = Math.sin(card.time * 1.15) * .055;
-    draw(card.art, card.ctx, 660, 420, card.time, yaw, pitch, 1, lift);
+    const canvas = card.ctx.canvas;
+    const width = compact.matches ? 484 : 660;
+    const height = compact.matches ? 308 : 420;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    draw(card.art, card.ctx, width, height, card.time, yaw, pitch, 1, lift);
     card.cover.classList.add('has-model');
   }
 
   function advance(now) {
-    if (now - previous >= 30) {
+    const interval = inspector?.open ? 32 : compact.matches ? 40 : 32;
+    if (now - previous >= interval) {
       const elapsed = previous ? Math.min(now - previous, 65) / 1000 : 0;
       previous = now;
       if (inspector?.open) {
@@ -892,7 +900,9 @@ function mountShowcase(section) {
         const canvas = cover.querySelector('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx) continue;
-        const art = makeScene(cover.dataset.model, cover.dataset.model === 'moon' ? lunarImage : undefined);
+        const model = cover.dataset.model;
+        if (model === 'moon' && lunarImage) lunarImage.src = './assets/models/lunar-surface.webp';
+        const art = makeScene(model, model === 'moon' ? lunarImage : undefined);
         if (renderer.isWebGLRenderer && reflection === undefined) {
           try { reflection = studioReflection(renderer); } catch { reflection = null; }
         }
@@ -908,7 +918,7 @@ function mountShowcase(section) {
           const trigger = cover.querySelector('.model-open');
           const name = cover.closest('article').querySelector('h3').textContent;
           trigger.setAttribute('aria-label', 'Рассмотреть 3D-модель ' + name);
-          trigger.addEventListener('click', () => inspector.show(card, name, trigger, !paused));
+          trigger.addEventListener('click', () => inspector.show(card, name, trigger));
           trigger.hidden = false;
         }
       } else if (paused && !inspector?.open) {
@@ -935,8 +945,11 @@ function mountShowcase(section) {
   }
 
   document.addEventListener('visibilitychange', sync);
+  compact.addEventListener('change', () => {
+    if (!inspector?.open && paused) for (const card of visible) paint(card);
+  });
   motion.addEventListener('change', event => {
-    paused = event.matches;
+    paused = event.matches || saveData;
     if (paused) inspector?.pause();
     sync();
   });
