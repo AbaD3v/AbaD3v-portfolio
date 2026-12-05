@@ -466,10 +466,15 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 }
 @media (max-width: 720px) {
   .models-art { width: 100%; opacity: .48; mask-image: linear-gradient(125deg, transparent 22%, #0006 57%, #000 94%); }
+  .models-intro-copy { padding-inline: clamp(.65rem, 4.4vw, 1.3rem); }
+  .models-intro .button { padding-inline: .75rem; }
   .model-grid > div { flex-basis: 100%; }
 }
 @media (orientation: landscape) and (min-width: 39em) and (max-width: 720px) {
   .model-grid > div { flex-basis: 44%; }
+}
+@media (max-width: 20em) {
+  .models-intro h3 { font-size: 1.5rem; }
 }
 @media (max-width: 350px) {
   .hero .eyebrow { letter-spacing: .08em; }
