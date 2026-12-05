@@ -1450,9 +1450,10 @@ function driftCar(root) {
   for (let i = -1; i <= 1; i++) block(car, .27, .006, .012, steel, 0, -.224 + i * .014, 1.088);
   bevel(car, .23, .059, .016, .011, paint, 0, -.212, -1.1);
 
+  const axleX = .465, rearAxleZ = -.66;
   const wheels = [];
-  for (const x of [-.465,.465]) {
-    for (const z of [-.66,.654]) {
+  for (const x of [-axleX, axleX]) {
+    for (const z of [rearAxleZ, .654]) {
       const wheel = group(car, x, -.337, z);
       wheel.rotation.z = Math.PI / 2;
       const axle = group(wheel);
@@ -1468,11 +1469,55 @@ function driftCar(root) {
       wheels.push(axle);
     }
   }
+  const haze = texture(64, 64, (ctx, width, height) => {
+    for (const [x, y, radius, alpha] of [[25, 36, 23, .78], [38, 25, 19, .59], [43, 37, 15, .49]]) {
+      const cloud = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      cloud.addColorStop(0, `rgba(235, 239, 251, ${alpha})`);
+      cloud.addColorStop(.57, `rgba(221, 226, 243, ${alpha * .48})`);
+      cloud.addColorStop(1, 'rgba(210, 216, 238, 0)');
+      ctx.fillStyle = cloud;
+      ctx.fillRect(0, 0, width, height);
+    }
+  });
+  const puffsPerTire = 3, puffLifetime = 1.4;
+  const smoke = Array.from({length: 2 * puffsPerTire}, () => {
+    const puff = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haze, color: 0xd1d7e9, depthWrite: false, transparent: true,
+    }));
+    stage.add(puff);
+    return puff;
+  });
+
+  const driftRate = 1.12;
+  const driftYaw = slide => -.43 + .26 * slide;
+  const driftX = slide => .055 + .14 * slide;
   return t => {
-    car.rotation.y = -.43 + .26 * Math.sin(t * 1.12);
-    car.position.x = .055 + .14 * Math.sin(t * 1.12);
-    car.rotation.z = .042 * Math.sin(t * 1.12 + .8);
+    const phase = t * driftRate;
+    const slide = Math.sin(phase);
+    car.rotation.y = driftYaw(slide);
+    car.position.x = driftX(slide);
+    car.rotation.z = .042 * Math.sin(phase + .8);
     wheels.forEach(wheel => { wheel.rotation.y = t * 4.15; });
+    smoke.forEach((puff, index) => {
+      const side = index < puffsPerTire ? -1 : 1;
+      const stagger = (index % puffsPerTire) / puffsPerTire + (side > 0 ? .15 : 0);
+      const age = (t / puffLifetime + stagger) % 1;
+      // The trail starts at the tire's position when it emitted this puff.
+      const emissionSlide = Math.sin((t - age * puffLifetime) * driftRate);
+      const yaw = driftYaw(emissionSlide);
+      const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
+      const tireX = side * axleX;
+      puff.position.set(
+        driftX(emissionSlide) + tireX * cosYaw + rearAxleZ * sinYaw + age * side * .24,
+        -.49 + age * .41,
+        -tireX * sinYaw + rearAxleZ * cosYaw - age * .57,
+      );
+      const size = .17 + .35 * age;
+      puff.scale.set(size, size * .83, 1);
+      const fadeIn = THREE.MathUtils.smoothstep(age, 0, .18);
+      const fadeOut = 1 - THREE.MathUtils.smoothstep(age, .21, .76);
+      puff.material.opacity = .69 * fadeIn * fadeOut;
+    });
   };
 }
 
