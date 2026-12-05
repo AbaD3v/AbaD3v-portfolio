@@ -1,6 +1,9 @@
 const list = document.querySelector('#project-list');
 const count = document.querySelector('#catalog-count');
 const empty = document.querySelector('#empty');
+const emptyTitle = empty.querySelector('h3');
+const emptyMessage = empty.querySelector('p');
+const emptyReset = document.querySelector('#empty-reset');
 const filters = document.querySelector('#filters');
 const search = document.querySelector('#query');
 const reset = document.querySelector('#catalog-reset');
@@ -45,15 +48,18 @@ for (const scene of list.querySelectorAll('a[href^="#showcase-"]')) {
 
 let activeCategory = 'all';
 let saveTimer;
+let filtersHideMatches = false;
 
 function filterProjects() {
   const terms = normalizeSearch(search.value).trim().split(/\s+/u).filter(Boolean);
   let shown = 0;
+  let hasQueryMatch = false;
 
   for (const {article, keywords, categories, hasDemo, hasModel} of items) {
     const matchesCategory = activeCategory === 'all' || categories.includes(activeCategory);
     const matchesFeatures = (!withDemo.checked || hasDemo) && (!withModel.checked || hasModel);
     const matchesQuery = terms.every(term => keywords.includes(term));
+    hasQueryMatch ||= matchesQuery;
     article.hidden = !(matchesCategory && matchesFeatures && matchesQuery);
     if (!article.hidden) shown++;
   }
@@ -61,6 +67,14 @@ function filterProjects() {
   const label = shown < items.length ? `Найдено ${shown} из ${items.length}`
     : `${shown} ${projectNoun[projectCount.select(shown)]}`;
   if (count.textContent !== label) count.textContent = label;
+  filtersHideMatches = shown === 0 && terms.length > 0 && hasQueryMatch;
+  if (shown === 0) {
+    emptyTitle.textContent = filtersHideMatches ? 'Фильтры скрыли совпадения' : 'Нет совпадений';
+    emptyMessage.textContent = filtersHideMatches
+      ? 'После снятия фильтров запрос сохранится.'
+      : 'Измените параметры поиска или откройте весь каталог.';
+    emptyReset.textContent = filtersHideMatches ? 'Снять фильтры' : 'Показать все проекты';
+  }
   empty.hidden = shown > 0;
   reset.disabled = activeCategory === 'all' && !search.value && !withDemo.checked && !withModel.checked;
   if (catalogReturn.isConnected) {
@@ -116,27 +130,44 @@ for (const button of buttons) {
   });
 }
 
-function resetFilters() {
-  search.value = '';
+function clearFilters() {
   withDemo.checked = withModel.checked = false;
   selectCategory('all');
+}
+
+function resetFilters() {
+  search.value = '';
+  clearFilters();
   search.focus();
   updateFilters();
 }
 
+function focusSearchResult() {
+  const result = items.find(({article}) => !article.hidden)?.article ?? empty;
+  const heading = result.querySelector('h3');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+  result.scrollIntoView({block: 'start'});
+}
+
 reset.addEventListener('click', resetFilters);
-document.querySelector('#empty-reset').addEventListener('click', resetFilters);
+emptyReset.addEventListener('click', () => {
+  if (!filtersHideMatches) {
+    resetFilters();
+    return;
+  }
+  clearFilters();
+  filterProjects();
+  saveFilters();
+  focusSearchResult();
+});
 search.addEventListener('input', updateFilters);
 withDemo.addEventListener('change', updateFilters);
 withModel.addEventListener('change', updateFilters);
 filters.addEventListener('submit', event => {
   event.preventDefault();
   saveFilters();
-  const result = items.find(({article}) => !article.hidden)?.article ?? empty;
-  const heading = result.querySelector('h3');
-  heading.tabIndex = -1;
-  heading.focus({preventScroll: true});
-  result.scrollIntoView({block: 'start'});
+  focusSearchResult();
 });
 document.addEventListener('click', event => {
   if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href], .model-open')) saveFilters();
