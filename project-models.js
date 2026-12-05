@@ -656,36 +656,137 @@ function shop(root) {
   };
 }
 
-function nodeCore(root) {
-  const shell = group(root);
-  const aqua = neon(0x71eddb), violet = neon(0xb2a0ff);
-  const metal = surface(0x506286, {metalness: .67, roughness: .34});
-  const core = place(shell, new THREE.IcosahedronGeometry(.43), surface(0x407287, {
-    metalness: .56, roughness: .22, flatShading: true, emissive: 0x174d6a, emissiveIntensity: .51,
-  }));
-  const cage = place(shell, new THREE.IcosahedronGeometry(.56), new THREE.MeshBasicMaterial({
-    color: 0xaadcf7, wireframe: true, transparent: true, opacity: .62,
-  }));
-  const rails = [];
-  for (let i = 0; i < 3; i++) {
-    const radius = .94 + i * .185;
-    const path = group(shell);
-    path.rotation.set(.38 + i * .62, .21 + i * .47, i * .8);
-    ring(path, radius, .010, metal);
-    const light = i === 1 ? violet : aqua;
-    for (const angle of [.16, 2.26, 4.36]) arc(path, radius, .021, angle, .65, light);
-    const packet = bevel(path, .16, .12, .087, .021, light);
-    rails.push({packet,radius});
+function civicPipeline(root) {
+  const stage = group(root);
+  const alloy = surface(0x52628a, {metalness: .67, roughness: .31});
+  const housing = surface(0x304564, {metalness: .39, roughness: .37});
+  const glass = surface(0x222a45, {metalness: .28, roughness: .24});
+  const rackAccent = neon(0x58c1bc);
+  const inputSignal = neon(0x91ffeb), outputSignal = neon(0xdfc5ff);
+  const violet = neon(0xab9aff);
+  const rack = group(stage, -1.04, -.26, .13);
+  const brackets = [-.235, .235];
+  for (const x of brackets) {
+    block(rack, .037, .68, .045, alloy, x, 0, -.175);
+    block(rack, .037, .68, .045, alloy, x, 0, .175);
   }
+  const slots = [-.211, 0, .211];
+  const ventOffsets = [-.042, .023, .088, .153];
+  const vents = new THREE.InstancedMesh(new THREE.BoxGeometry(.031, .014, .012), alloy,
+    slots.length * ventOffsets.length * 2);
+  const ventPosition = new THREE.Matrix4();
+  let ventIndex = 0;
+  const drives = slots.map(y => {
+    bevel(rack, .56, .157, .44, .030, housing, 0, y);
+    bevel(rack, .521, .024, .404, .01, alloy, 0, y + .086);
+    const status = rackAccent.clone();
+    for (const face of [-1, 1]) {
+      block(rack, .050, .037, .012, status, -.172 * face, y, .263 * face);
+      for (const x of ventOffsets) {
+        vents.setMatrixAt(ventIndex++, ventPosition.makeTranslation(x, y, .263 * face));
+      }
+    }
+    return status;
+  });
+  vents.instanceMatrix.needsUpdate = true;
+  rack.add(vents);
+
+  const engine = group(stage, -.04, .12, -.13);
+  for (const y of [-.357, .357]) {
+    bevel(engine, .57, .075, .47, .03, housing, 0, y);
+    bevel(engine, .48, .028, .381, .01, alloy, 0, y * 1.15);
+    block(engine, .255, .023, .013, violet, 0, y, .243);
+  }
+  for (const x of brackets) {
+    strut(engine, [x, -.33, -.165], [x, .33, -.165], .019, alloy);
+  }
+  const chamber = surface(0xa6bffc, {
+    transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide, roughness: .15,
+  });
+  bevel(engine, .49, .625, .399, .087, chamber);
+  const kernelMaterial = surface(0x90caff, {
+    metalness: .48, roughness: .23, flatShading: true, emissive: 0x725beb, emissiveIntensity: .52,
+  });
+  const kernel = place(engine, new THREE.OctahedronGeometry(.278), kernelMaterial);
+  const field = ring(engine, .234, .012, violet);
+  field.rotation.x = Math.PI / 2;
+
+  const reader = group(stage, 1.00, .24, .06);
+  reader.rotation.y = -.17;
+  bevel(reader, .714, .876, .154, .066, housing);
+  for (const face of [-1, 1]) {
+    bevel(reader, .635, .797, .035, .055, face > 0 ? glass : alloy, 0, 0, .084 * face);
+  }
+  block(reader, .46, .016, .008, alloy, 0, .187, .109);
+  const indicator = outputSignal.clone();
+  for (const y of [.283, -.286]) block(reader, .054, .026, .010, indicator, -.205, y, .109);
+  block(reader, .355, .018, .008, violet, .055, .282, .109);
+  const rows = [.434, .385, .265].map((width, i) => {
+    const y = .100 - .128 * i;
+    bevel(reader, .470, .052, .011, .011, alloy, 0, y, .108);
+    return {width, bar: bevel(reader, width, .036, .012, .01, outputSignal, 0, y, .124)};
+  });
+  for (const x of [-.132, 0, .132]) {
+    block(reader, .017, .421, .013, rackAccent, x, -.04, -.109);
+  }
+
+  const pulseGeometry = new THREE.OctahedronGeometry(.052);
+  const links = [
+    {points: [[-.749, -.26, .13], [-.61, -.26, .13], [-.48, .08, -.13], [-.315, .08, -.13]],
+      color: inputSignal, start: .38, spacing: .38, travel: 1.18},
+    {points: [[.24, .235, -.13], [.39, .235, -.13], [.51, .264, .06], [.634, .264, .06]],
+      color: outputSignal, start: 3.25, spacing: .52, travel: 1.02},
+  ].map(({points, color, start, spacing, travel}) => {
+    const path = new THREE.CatmullRomCurve3(points.map(position => new THREE.Vector3(...position)));
+    const conduit = color.clone();
+    conduit.color.multiplyScalar(.35);
+    place(stage, new THREE.TubeGeometry(path, 28, .021, 8, false), conduit);
+    for (const endpoint of [points[0], points.at(-1)]) {
+      ring(stage, .042, .012, alloy, ...endpoint).rotation.y = Math.PI / 2;
+    }
+    const packets = Array.from({length: 3}, () => place(stage, pulseGeometry, color));
+    return {path, conduit, packets, start, spacing, travel};
+  });
+
+  const cycle = 8;
+  const [intake, stream] = links;
+  const firstReply = stream.start + stream.travel;
+  const {smoothstep} = THREE.MathUtils;
   return t => {
-    shell.rotation.x = t * .15;
-    shell.rotation.y = t * .13;
-    core.rotation.set(t * -.21, t * .23, 0);
-    cage.rotation.y = t * .28;
-    rails.forEach(({packet, radius}, i) => {
-      const angle = t * (i + 1) * (i === 1 ? -.32 : .38) + i * 1.45;
-      packet.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
-      packet.rotation.z = angle + Math.PI / 2;
+    const time = t % cycle;
+    const phase = time * Math.PI * 2 / cycle;
+    stage.rotation.set(.045 + .092 * Math.sin(phase), .145 * Math.sin(phase), .04 * Math.cos(phase));
+    kernel.rotation.set(.28 + phase * 2, phase, .26);
+    field.rotation.x = Math.PI / 2 + .19 * Math.sin(phase * 2);
+    const processing = smoothstep(time, 1.15, 2.36) * (1 - smoothstep(time, 4.78, 5.6));
+    kernelMaterial.emissiveIntensity = .38 + 1.1 * processing;
+    drives.forEach((led, i) => {
+      const requestTime = intake.start + i * intake.spacing;
+      const read = smoothstep(time, requestTime - .24, requestTime + .04)
+        * (1 - smoothstep(time, requestTime + .04, requestTime + .36));
+      led.emissiveIntensity = .20 + 1.18 * read;
+    });
+    links.forEach(({path, conduit, packets, start, spacing, travel}) => {
+      let activity = 0;
+      packets.forEach((packet, i) => {
+        const progress = THREE.MathUtils.clamp((time - start - i * spacing) / travel, 0, 1);
+        const pulse = Math.sin(Math.PI * progress);
+        packet.visible = pulse > .015;
+        packet.scale.setScalar(.49 + .64 * pulse);
+        packet.rotation.set(phase * 3, phase * 4 + i, phase);
+        path.getPointAt(progress, packet.position);
+        activity = Math.max(activity, pulse);
+      });
+      conduit.emissiveIntensity = .26 + .53 * activity;
+    });
+    const clearing = smoothstep(time, 6.85, 7.70);
+    indicator.emissiveIntensity = .31 + .78 * smoothstep(time, firstReply - .12, firstReply + .1) * (1 - clearing);
+    rows.forEach(({bar, width}, i) => {
+      const arrival = firstReply + i * stream.spacing;
+      const reveal = smoothstep(time, arrival - .04, arrival + .35) * (1 - clearing);
+      bar.visible = reveal > .012;
+      bar.scale.x = reveal;
+      bar.position.x = -.210 + width * reveal / 2;
     });
   };
 }
@@ -1237,7 +1338,7 @@ const definitions = {
   dida: [keyboard, 0xcda2f0, 1.19],
   flight: [drone, 0x5dbbff, 1.1],
   shop: [shop, 0xf4a481, 1.13],
-  civic: [nodeCore, 0x91a6ff, 1.07],
+  civic: [civicPipeline, 0x91a6ff, 1.05],
   kindergarten: [kindergarten, 0xe0bd77, 1.13],
   chat: [chat, 0xd2a4fc, 1.11],
   sql: [sql, 0x6bdcbf, 1.10],
