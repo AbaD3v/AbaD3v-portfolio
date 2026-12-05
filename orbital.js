@@ -343,7 +343,7 @@ function createAtmosphere(gl) {
 
 function createPortal(canvas) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'low-power' });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
 
   const program = createProgram(gl, vertexSource, fragmentSource);
   if (!program) return null;
@@ -408,9 +408,11 @@ function mountHero(art) {
   const inspector = document.querySelector('.model-inspector');
   const motion = createMotionPreference('portal');
   const watchVisibility = 'IntersectionObserver' in window;
+  const canResize = 'ResizeObserver' in window;
   let visible = !watchVisibility;
   let portal = null;
-  let attempted = !('ResizeObserver' in window);
+  let attempted = !canResize;
+  let sizeObserver;
   let resizePending = false;
   let frame = 0;
   let lastTime = null;
@@ -459,33 +461,38 @@ function mountHero(art) {
     attempted = true;
     try { portal = createPortal(canvas); } catch { return; }
     if (!portal) return;
-    const sizeObserver = new ResizeObserver(() => {
+    sizeObserver ??= new ResizeObserver(() => {
       resizePending = true;
       sync();
     });
     sizeObserver.observe(art);
-    canvas.addEventListener('webglcontextlost', () => {
-      portal = null;
-      sizeObserver.disconnect();
-      art.classList.remove('is-rendered');
-      art.classList.remove('has-atmosphere');
-      sync();
-    });
+    resizePending = false;
     portal.resize(elapsed, view);
     art.classList.add('is-rendered');
     art.classList.toggle('has-atmosphere', portal.hasAtmosphere);
-
-    hero.addEventListener('pointermove', event => {
-      if (!portal || event.pointerType !== 'mouse') return;
-      const {left, top, width, height} = hero.getBoundingClientRect();
-      target.x = (event.clientX - left) / width - 0.5;
-      target.y = (event.clientY - top) / height - 0.5;
-    }, {passive: true});
-    hero.addEventListener('pointerleave', () => {
-      target.x = target.y = 0;
-    });
   }
 
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    attempted = true;
+    portal = null;
+    sizeObserver?.disconnect();
+    art.classList.remove('is-rendered', 'has-atmosphere');
+    sync();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    attempted = !canResize;
+    sync();
+  });
+  hero.addEventListener('pointermove', event => {
+    if (!portal || event.pointerType !== 'mouse') return;
+    const {left, top, width, height} = hero.getBoundingClientRect();
+    target.x = (event.clientX - left) / width - 0.5;
+    target.y = (event.clientY - top) / height - 0.5;
+  }, {passive: true});
+  hero.addEventListener('pointerleave', () => {
+    target.x = target.y = 0;
+  });
   if (watchVisibility) {
     const viewObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
