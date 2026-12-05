@@ -156,6 +156,8 @@ const empty = document.querySelector('#empty');
 const filters = document.querySelector('#filters');
 const search = document.querySelector('#query');
 const reset = document.querySelector('#catalog-reset');
+const catalogReturn = document.createElement('a');
+catalogReturn.textContent = 'К результатам';
 const withDemo = document.querySelector('#with-demo');
 const withModel = document.querySelector('#with-model');
 const buttons = [...filters.querySelectorAll('[data-category]')];
@@ -263,8 +265,16 @@ const items = projects.map(project => {
   if (featuredModel) {
     const scene = document.createElement('a');
     scene.href = '#showcase-' + featuredModel;
-    scene.textContent = 'Сцена 3D';
-    scene.setAttribute('aria-label', project.name + ' · Сцена 3D');
+    scene.textContent = 'К 3D-сцене';
+    scene.setAttribute('aria-label', project.name + ' · К 3D-сцене');
+    scene.addEventListener('click', event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const actions = document.querySelector(scene.hash + ' .feature-links');
+      if (!actions) return;
+      catalogReturn.href = '#' + article.id;
+      catalogReturn.hidden = false;
+      actions.append(catalogReturn);
+    });
     links.append(scene);
   }
 
@@ -302,6 +312,9 @@ function filterProjects() {
   if (count.textContent !== label) count.textContent = label;
   empty.hidden = shown > 0;
   reset.disabled = activeCategory === 'all' && !search.value && !withDemo.checked && !withModel.checked;
+  if (catalogReturn.isConnected) {
+    catalogReturn.hidden = document.getElementById(catalogReturn.hash.slice(1)).hidden;
+  }
 }
 
 function selectCategory(category) {
@@ -313,6 +326,7 @@ function selectCategory(category) {
 
 function restoreFilters() {
   clearTimeout(saveTimer);
+  saveTimer = undefined;
   const params = new URL(location.href).searchParams;
   const category = params.get('category');
   search.value = (params.get('q') ?? '').slice(0, search.maxLength);
@@ -322,22 +336,26 @@ function restoreFilters() {
   filterProjects();
 }
 
+function saveFilters() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  const url = new URL(location.href);
+  for (const [key, value] of [
+    ['q', search.value.trim()],
+    ['category', activeCategory === 'all' ? '' : activeCategory],
+    ['demo', withDemo.checked ? '1' : ''],
+    ['model', withModel.checked ? '1' : ''],
+  ]) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 function updateFilters() {
   filterProjects();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const url = new URL(location.href);
-    for (const [key, value] of [
-      ['q', search.value.trim()],
-      ['category', activeCategory === 'all' ? '' : activeCategory],
-      ['demo', withDemo.checked ? '1' : ''],
-      ['model', withModel.checked ? '1' : ''],
-    ]) {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    }
-    if (url.href !== location.href) history.replaceState(history.state, '', url);
-  }, 360);
+  saveTimer = setTimeout(saveFilters, 360);
 }
 
 for (const button of buttons) {
@@ -361,6 +379,9 @@ search.addEventListener('input', updateFilters);
 withDemo.addEventListener('change', updateFilters);
 withModel.addEventListener('change', updateFilters);
 filters.addEventListener('submit', event => event.preventDefault());
+document.addEventListener('click', event => {
+  if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href]')) saveFilters();
+});
 window.addEventListener('popstate', restoreFilters);
 list.append(...items.map(item => item.article));
 restoreFilters();
