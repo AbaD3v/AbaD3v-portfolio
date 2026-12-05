@@ -430,47 +430,174 @@ function drone(root) {
   };
 }
 
-function phone(parent, x, y, z, color, screenColor) {
+function shopDisplay() {
+  const screenWidth = 224;
+  const screenHeight = 416;
+  const resolution = .875;
+  const stages = [
+    ['Каталог', 'В корзину'],
+    ['Корзина', 'К самовывозу'],
+    ['Самовывоз', 'Выбрать пункт'],
+  ];
+  const textureAtlas = texture(screenWidth * resolution, screenHeight * resolution * stages.length, ctx => {
+    ctx.scale(resolution, resolution);
+    const peach = '#ffae81', light = '#fff2e9', lilac = '#b9a9cb';
+    function roundedRect(x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+    }
+    function card(x, y, width, height, radius, fill) {
+      ctx.fillStyle = fill;
+      roundedRect(x, y, width, height, radius);
+      ctx.fill();
+    }
+    function label(value, x, y, size, fill) {
+      ctx.font = `700 ${size}px system-ui, sans-serif`;
+      ctx.fillStyle = fill;
+      ctx.fillText(value, x, y);
+    }
+    function silhouette(x, y, angle, scale, fill) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+      card(-30, -58, 60, 116, 9, fill);
+      card(-23, -51, 24, 29, 6, '#2b2334');
+      card(-19, -47, 8, 8, 4, '#b6c9db');
+      card(-10, -37, 7, 7, 3.5, '#ddc6bf');
+      ctx.restore();
+    }
+    function pin(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      card(-16, -21, 32, 32, 16, peach);
+      ctx.beginPath();
+      ctx.moveTo(-11, 6);
+      ctx.lineTo(11, 6);
+      ctx.lineTo(0, 23);
+      ctx.closePath();
+      ctx.fill();
+      card(-5, -10, 10, 10, 5, '#493044');
+      ctx.restore();
+    }
+
+    const contents = [
+      () => {
+        const gradient = ctx.createLinearGradient(8, 90, 214, 290);
+        gradient.addColorStop(0, '#ffd5a4');
+        gradient.addColorStop(1, '#ed8b73');
+        card(8, 92, 208, 204, 19, gradient);
+        silhouette(137, 170, .18, .98, '#9eaac5');
+        silhouette(91, 177, -.18, 1.09, '#6a4d7f');
+        label('Смартфоны', 24, 274, 25, '#291d30');
+      },
+      () => {
+        card(8, 92, 208, 94, 17, '#392d49');
+        silhouette(39, 137, -.13, .51, '#8d7aac');
+        label('Смартфон', 70, 136, 24, light);
+        label('1 шт.', 70, 163, 18, lilac);
+        card(8, 199, 208, 97, 17, '#302741');
+        pin(38, 245, .7);
+        label('Самовывоз', 66, 252, 22, light);
+      },
+      () => {
+        ctx.save();
+        roundedRect(8, 92, 208, 204, 19);
+        ctx.clip();
+        card(8, 92, 208, 204, 19, '#395857');
+        const parks = [[12,95,47,52],[78,107,51,33],[163,106,51,47],
+          [25,174,50,50],[132,202,62,41],[51,252,43,38],[164,257,51,36]];
+        for (const [x,y,w,h] of parks) card(x, y, w, h, 6, '#547761');
+        ctx.strokeStyle = '#233e4d';
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(130, 90);
+        ctx.bezierCurveTo(44, 164, 159, 222, 80, 301);
+        ctx.stroke();
+        ctx.strokeStyle = '#9ea99a';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(8, 169);
+        ctx.lineTo(105, 150);
+        ctx.lineTo(219, 188);
+        ctx.moveTo(176, 94);
+        ctx.lineTo(144, 218);
+        ctx.lineTo(149, 298);
+        ctx.moveTo(10, 242);
+        ctx.lineTo(216, 225);
+        ctx.stroke();
+        pin(153, 182, 1.33);
+        pin(53, 233, .64);
+        ctx.restore();
+      },
+    ];
+    stages.forEach(([heading, action], index) => {
+      ctx.save();
+      ctx.translate(0, screenHeight * index);
+      ctx.fillStyle = '#23192d';
+      ctx.fillRect(0, 0, screenWidth, screenHeight);
+      label('SmartShop', 9, 27, 21, peach);
+      label(heading, 8, 72, 32, light);
+      contents[index]();
+      card(8, 316, 208, 52, 13, peach);
+      ctx.textAlign = 'center';
+      label(action, 112, 350, 22, '#291d30');
+      ctx.textAlign = 'start';
+      for (let step = 0; step < stages.length; step++) {
+        card(84 + 22 * step, 395, 11, 5, 2.5, step === index ? peach : '#6e5b7d');
+      }
+      ctx.restore();
+    });
+  });
+  textureAtlas.wrapT = THREE.RepeatWrapping;
+  textureAtlas.repeat.y = 1 / stages.length;
+  return textureAtlas;
+}
+
+function phone(parent, x, y, z, color, display) {
   const device = group(parent, x, y, z);
   const caseMaterial = surface(color, {metalness: .65, roughness: .28});
-  const card = surface(0x34354b), peach = neon(0xffa676), glass = surface(0xeee3e4);
-  const screen = surface(screenColor, {roughness: .19, metalness: .28});
+  const bezel = surface(0x34354b);
+  const screen = surface(0x241c2c, {roughness: .19, metalness: .28});
   bevel(device, .82, 1.5, .13, .13, caseMaterial);
-  bevel(device, .751, 1.417, .035, .098, card, 0, 0, .082);
+  bevel(device, .751, 1.417, .035, .098, bezel, 0, 0, .082);
   bevel(device, .698, 1.36, .016, .086, screen, 0, 0, .111);
-  bevel(device, .48, .43, .012, .058, peach, 0, .237, .125);
-  const thumbnail = bevel(device, .148, .234, .020, .029, card, .07, .238, .141);
-  thumbnail.rotation.z = -.25;
-  block(device, .12, .017, .009, glass, -.124, .273, .143);
-  block(device, .108, .013, .009, glass, -.133, .234, .143);
-  for (const u of [-.14, .14]) {
-    bevel(device, .235, .212, .014, .033, card, u, -.16, .126);
-    bevel(device, .139, .073, .009, .015, glass, u, -.126, .140);
-    block(device, .075, .014, .01, peach, u - .028, -.21, .141);
-  }
-  bevel(device, .38, .073, .013, .03, peach, 0, -.42, .126);
-  block(device, .29, .011, .008, glass, 0, -.587, .128);
-  bevel(device, .158, .041, .012, .016, card, 0, .583, .129);
+  place(device, sharedGeometry('shop-display', () => new THREE.PlaneGeometry(.642, 1.192)), display, 0, -.012, .126);
+  bevel(device, .15, .021, .011, .009, bezel, 0, .617, .126);
+  block(device, .27, .009, .007, bezel, 0, -.632, .126);
   for (const y of [.31,.16]) block(device, .025, .11, .029, caseMaterial, -.419, y, -.019);
   bevel(device, .26, .26, .038, .045, caseMaterial, -.208, .478, -.079);
   for (const [u, v] of [[-.265,.527],[-.155,.455]]) {
     ring(device, .041, .01, caseMaterial, u, v, -.117);
     globe(device, .032, screen, u, v, -.121);
   }
+  globe(device, .017, neon(0xffdfac), -.151, .536, -.108);
   return device;
 }
 
 function shop(root) {
-  const front = phone(root, -.51, -.04, .23, 0xf1a16e, 0x3b2636);
-  const back = phone(root, .51, .13, -.28, 0x9db9cb, 0x202c43);
+  const map = shopDisplay();
+  const display = new THREE.MeshBasicMaterial({map, toneMapped: false});
+  const front = phone(root, -.51, -.04, .23, 0xf1a16e, display);
+  const back = phone(root, .51, .13, -.28, 0x9db9cb, display);
   front.rotation.z = .18;
   back.rotation.z = -.22;
-  back.rotation.y = 2.68;
   return t => {
-    front.position.y = -.04 + Math.sin(t * 1.06) * .12;
-    back.position.y = .13 + Math.sin(t * 1.06 + 1.8) * .12;
-    front.rotation.y = -.10 + Math.sin(t * .72) * .29;
-    back.rotation.y = 2.68 - Math.sin(t * .72) * .22;
+    const phase = (t % 9.6) / 9.6;
+    const stage = phase * 3;
+    const progress = THREE.MathUtils.smoothstep(stage % 1, .83, 1);
+    map.offset.y = (2 - Math.floor(stage) - progress) / 3;
+    const sway = phase * Math.PI * 2;
+    front.position.y = -.04 + Math.sin(sway) * .10;
+    back.position.y = .13 + Math.sin(sway + 1.8) * .10;
+    front.rotation.y = -.10 + Math.sin(sway) * .23;
+    back.rotation.y = 2.68 - Math.sin(sway) * .20;
   };
 }
 
