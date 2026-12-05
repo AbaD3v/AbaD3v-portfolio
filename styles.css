@@ -504,3 +504,16 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .inspector-zoom label { grid-column: 1 / -1; }
   .inspector-zoom input { width: 100%; }
 }
+
+@media (forced-colors: active) {
+  .hero-art, .orbital-toggle { display: none; }
+  .hero { min-height: auto; }
+  .hero-copy { max-width: none; padding: clamp(1.4rem, 5.1vw, 4rem); }
+  .masthead, .model-inspector::backdrop { backdrop-filter: none; }
+  .nav a[aria-current='location']:not(:focus-visible),
+  .tabs button[aria-pressed='true']:not(:focus-visible),
+  .inspector-control[aria-pressed='true']:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

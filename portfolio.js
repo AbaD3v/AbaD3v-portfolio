@@ -131,8 +131,8 @@ withDemo.addEventListener('change', updateFilters);
 withModel.addEventListener('change', updateFilters);
 filters.addEventListener('submit', event => event.preventDefault());
 document.addEventListener('click', event => {
-  if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href]')) saveFilters();
-});
+  if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href], .model-open')) saveFilters();
+}, {capture: true});
 window.addEventListener('popstate', restoreFilters);
 restoreFilters();
 filters.hidden = false;
