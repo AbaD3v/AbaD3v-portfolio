@@ -252,15 +252,18 @@ function keyboard(root) {
   const led = neon(0xf6a678);
   const colors = [surface(0xdecbe3), surface(0xffbd84), surface(0x977eb6)];
   const letters = ['Q','W','E','R','A','S','D','F','Z','X','C','V'];
+  const keyHeight = .268;
   const keys = letters.map((letter, i) => {
-    const key = group(body, (i % 4 - 1.5) * .49, (1 - Math.floor(i / 4)) * .4, .24);
-    const material = colors[i === 5 ? 1 : i < 8 ? 0 : 2];
+    const key = group(body, (i % 4 - 1.5) * .49, (1 - Math.floor(i / 4)) * .4, keyHeight);
+    const material = colors[i === 5 ? 1 : i < 8 ? 0 : 2].clone();
+    material.emissive.setHex(i === 5 ? 0xff9d59 : 0xc4a6ff);
+    material.emissiveIntensity = 0;
     block(body, .13, .13, .12, i === 5 ? led : silver, key.position.x, key.position.y, .17);
     bevel(key, .40, .325, .11, .045, material);
     bevel(key, .33, .264, .044, .035, material, 0, 0, .062);
     const map = texture(64, 64, (ctx, w, h) => {
-      ctx.fillStyle = '#342238';
-      ctx.font = '700 42px monospace';
+      ctx.fillStyle = '#261a2d';
+      ctx.font = '700 46px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(letter, w / 2, h / 2 + 2);
@@ -268,7 +271,7 @@ function keyboard(root) {
     place(key, new THREE.PlaneGeometry(.21, .21), new THREE.MeshBasicMaterial({
       map, transparent: true, depthWrite: false,
     }), 0, 0, .094);
-    return key;
+    return {key, material};
   });
   const meters = Array.from({length: 5}, (_, i) => block(body, .09, .015, .017, led, (i - 2) * .16, -.631, .14));
   block(body, .31, .02, .012, ink, .76, -.631, .132);
@@ -276,7 +279,14 @@ function keyboard(root) {
   bevel(body, 1.81, .027, .022, .008, underglow, -.04, -.745, -.046);
   for (const side of [-1, 1]) block(body, .039, .63, .025, underglow, side * 1.143, .02, -.047);
   return t => {
-    keys.forEach((key, i) => { key.position.z = .226 + Math.max(0, Math.sin(t * 3.3 - i * .68)) ** 7 * .31; });
+    const beat = t / .18;
+    const active = Math.floor(beat) % keys.length;
+    const press = Math.sin(Math.PI * (beat % 1)) ** 2;
+    keys.forEach(({key, material}, i) => {
+      const pressure = i === active ? press : 0;
+      key.position.z = keyHeight - pressure * .043;
+      material.emissiveIntensity = pressure * .22;
+    });
     meters.forEach((meter, i) => { meter.scale.x = .45 + .55 * (1 + Math.sin(t * 2.4 - i * .64)) / 2; });
     underglow.emissiveIntensity = .28 + .24 * (1 + Math.sin(t * 2)) / 2;
   };
