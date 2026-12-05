@@ -1366,12 +1366,49 @@ function shapeBookPage(geometry, angle, reverse = false) {
   geometry.computeVertexNormals();
 }
 
+function bookFoil() {
+  const tileWidth = 160;
+  return texture(2 * tileWidth, 224, (ctx, width, height) => {
+    for (const offset of [0, width / 2]) {
+      ctx.save();
+      ctx.translate(offset, 0);
+      ctx.strokeStyle = '#d8a66dc9';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 8, tileWidth - 16, height - 16);
+      ctx.strokeRect(14, 14, tileWidth - 28, height - 28);
+      ctx.translate(tileWidth / 2, offset ? 105 : 86);
+      ctx.strokeStyle = '#ffd5a1';
+      ctx.lineWidth = 3.2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.quadraticCurveTo(-12, -23, -30, -18);
+      ctx.lineTo(-30, 14);
+      ctx.quadraticCurveTo(-11, 9, 0, 20);
+      ctx.quadraticCurveTo(11, 9, 30, 14);
+      ctx.lineTo(30, -18);
+      ctx.quadraticCurveTo(12, -23, 0, -13);
+      ctx.lineTo(0, 20);
+      ctx.stroke();
+      ctx.fillStyle = '#ffe0b8';
+      ctx.font = '700 21px serif';
+      ctx.textAlign = 'center';
+      if (offset === 0) ctx.fillText('BilimShare', 0, 59);
+      ctx.fillRect(-18, offset ? 40 : 70, 36, 2);
+      ctx.restore();
+    }
+  });
+}
+
 function book(root) {
   const plum = surface(0x5c396c, {metalness: .36, roughness: .36});
   const cream = surface(0xdcc7a1, {side: THREE.DoubleSide, roughness: .81});
   const spine = surface(0x926f80);
+  const brass = surface(0xce9e70, {metalness: .55, roughness: .32});
   const ribbon = neon(0xd391ff);
   const paper = bookPaper();
+  const foil = bookFoil();
+  const stamp = new THREE.PlaneGeometry(.87, 1.24);
   function printedPage(index, reverse = false) {
     const map = paper.clone();
     map.repeat.set(reverse ? -1 : 1, .25);
@@ -1381,9 +1418,18 @@ function book(root) {
   const bind = cylinder(root, .107, 1.43, plum, 0, -.268);
   bind.rotation.x = Math.PI / 2;
   for (const side of [-1, 1]) {
+    cylinder(root, .1085, .022, brass, 0, -.268, side * .675).rotation.x = Math.PI / 2;
     const cover = bevel(root, .985, 1.389, .068, .067, plum, side * .49, -.305);
     cover.rotation.x = -Math.PI / 2;
     cover.rotation.z = side * .023;
+    const map = foil.clone();
+    map.repeat.x = .5;
+    map.offset.x = side > 0 ? .5 : 0;
+    const gilt = surface(0xfff0dd, {
+      map, emissiveMap: map, emissive: 0xc8956b, emissiveIntensity: .18,
+      transparent: true, depthWrite: false, metalness: .42, roughness: .38,
+    });
+    place(cover, stamp, gilt, 0, 0, -.051).rotation.x = Math.PI;
     block(root, .917, .057, 1.237, spine, side * .461, -.248);
     const sheet = new THREE.PlaneGeometry(.92, 1.25, bookPageColumns, bookPageRows);
     shapeBookPage(sheet, side < 0 ? Math.PI : 0, side < 0);
