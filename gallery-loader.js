@@ -96,6 +96,7 @@ function enableOnDemand(needsReload = false) {
         reloadForModel(article);
         return;
       }
+      const href = location.href;
       latest = trigger;
       trigger.setAttribute('aria-disabled', 'true');
       trigger.setAttribute('aria-busy', 'true');
@@ -112,7 +113,7 @@ function enableOnDemand(needsReload = false) {
       trigger.removeAttribute('aria-disabled');
       trigger.setAttribute('aria-label', openLabel);
       trigger.textContent = 'Рассмотреть 3D';
-      if (latest !== trigger || article.hidden) return;
+      if (latest !== trigger || href !== location.href || article.hidden) return;
 
       try {
         if (showcase?.openModel(cover)) return;
