@@ -155,7 +155,7 @@ h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 10.9vw, 10rem); 
 }
 .section { padding-block: clamp(3.25rem, 6.2vw, 6rem); border-bottom: 1px solid var(--line); }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1.25rem; margin-bottom: clamp(1.4rem, 3vw, 2.35rem); }
-h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 1.05; letter-spacing: -.052em; font-weight: 820; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 1.11; letter-spacing: -.035em; font-weight: 760; text-wrap: balance; overflow-wrap: anywhere; }
 .inline-link, .feature-body a { color: var(--hot); font-weight: 700; text-underline-offset: .25em; }
 .inline-link:hover, .feature-body a:hover { text-decoration: underline; }
 .inline-link { white-space: nowrap; }
@@ -228,7 +228,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
   background: linear-gradient(130deg, #252031, #181722 64%, #221d2f);
 }
 .feature-moon .feature-body { grid-area: 1 / 1; padding: clamp(1.5rem, 4vw, 3.7rem); justify-content: center; }
-.feature-moon .feature-body h3 { font-family: var(--font-display); font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: .98; letter-spacing: -.063em; }
+.feature-moon .feature-body h3 { font-family: var(--font-display); font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1.03; letter-spacing: -.045em; font-weight: 700; }
 .feature-moon .feature-body p:not(.eyebrow) { max-width: 44ch; }
 .feature-moon .feature-body .feature-links { margin-top: .5rem; }
 .cover-moon { grid-area: 1 / 2; min-height: clamp(310px, 37vw, 485px); border-bottom: 0; border-left: 1px solid #41384c; }
@@ -238,7 +238,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .moon-facts dt { font: 700 clamp(1.125rem, 2vw, 1.6rem)/1.2 var(--font-display); color: #ffe9dc; }
 .moon-facts dd { margin: .16rem 0 0; color: var(--muted); font-size: .875rem; }
 .feature-body { padding: clamp(1.1rem, 2.2vw, 1.65rem); display: flex; flex-flow: column; align-items: start; flex: 1; }
-.feature-body h3 { font-size: clamp(1.375rem, calc(1.115rem + 1.15vw), 1.875rem); letter-spacing: -.028em; line-height: 1.2; font-weight: 800; margin: .42rem 0 .55rem; overflow-wrap: anywhere; }
+.feature-body h3 { font-size: clamp(1.375rem, calc(1.115rem + 1.15vw), 1.875rem); letter-spacing: -.018em; line-height: 1.24; font-weight: 760; margin: .42rem 0 .55rem; overflow-wrap: anywhere; }
 .feature-body p:not(.eyebrow) { color: var(--muted); margin-bottom: 1rem; text-wrap: pretty; }
 .feature-links {
   display: flex; align-items: center; gap: .35rem .45rem; flex-wrap: wrap; margin-top: auto;
@@ -302,7 +302,7 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .project:hover, .project:focus-within, .project:target { border-color: #86675c; }
 .project-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .project-heading > div { min-width: 0; }
-.project h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); letter-spacing: -.026em; overflow-wrap: anywhere; line-height: 1.24; font-weight: 780; }
+.project h3 { font-size: clamp(1.2rem, 1.8vw, 1.5rem); letter-spacing: -.016em; overflow-wrap: anywhere; line-height: 1.24; font-weight: 730; }
 .project p { color: var(--muted); text-wrap: pretty; }
 .project .project-kind { color: var(--kind-color); font-size: .875rem; font-weight: 650; margin-bottom: .3rem; }
 .catalog-poster {
@@ -337,7 +337,7 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   background: radial-gradient(ellipse at 4% 4%, #6b352943, transparent 73%), #19181b;
   padding: clamp(1.2rem, 3.7vw, 2.8rem);
 }
-.about-bio h3 { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 750; letter-spacing: -.04em; line-height: 1.12; }
+.about-bio h3 { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.16; }
 .about-bio p { max-width: 55ch; margin-top: 1rem; color: var(--muted); text-wrap: pretty; }
 .about-bio a { color: var(--hot); text-decoration: underline; text-underline-offset: .24em; }
 .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
@@ -437,7 +437,7 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   mask-image: linear-gradient(90deg, transparent, #000 43%);
 }
 .models-intro-copy { position: relative; z-index: 1; max-width: min(100%, 36rem); padding: clamp(1.3rem, 4vw, 3rem); }
-.models-intro h3 { font: 720 clamp(1.7rem, 4vw, 3.25rem)/1.05 var(--font-text); letter-spacing: -.05em; margin: .55rem 0 .75rem; text-wrap: balance; }
+.models-intro h3 { font: 720 clamp(1.7rem, 4vw, 3.25rem)/1.12 var(--font-text); letter-spacing: -.032em; margin: .55rem 0 .75rem; text-wrap: balance; }
 .models-intro p:not(.eyebrow) { color: #ddd0e1; max-width: 49ch; text-wrap: pretty; }
 .models-intro .button { margin-top: 1.15rem; border-color: #786887; background: #241d2de3; }
 .models-intro .button:hover { border-color: var(--hot); }
