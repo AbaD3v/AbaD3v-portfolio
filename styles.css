@@ -331,6 +331,7 @@ a.project-demo, .feature-body a.project-demo {
 a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--hot); background: #442c21; }
 .empty { padding: 1.6rem; color: var(--muted); border: 1px dashed #50434d; border-radius: 13px; background: #18181d; }
 .empty h3 { color: var(--text); margin-bottom: .15rem; font-size: 1.16rem; }
+.project h3:focus-visible, .empty h3:focus-visible { outline: 2px solid var(--hot); outline-offset: 4px; }
 .empty .catalog-reset { margin-top: 1rem; }
 .about-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: clamp(.85rem, 2vw, 1.4rem); }
 .about-bio {

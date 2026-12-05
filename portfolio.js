@@ -129,7 +129,15 @@ document.querySelector('#empty-reset').addEventListener('click', resetFilters);
 search.addEventListener('input', updateFilters);
 withDemo.addEventListener('change', updateFilters);
 withModel.addEventListener('change', updateFilters);
-filters.addEventListener('submit', event => event.preventDefault());
+filters.addEventListener('submit', event => {
+  event.preventDefault();
+  saveFilters();
+  const result = items.find(({article}) => !article.hidden)?.article ?? empty;
+  const heading = result.querySelector('h3');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+  result.scrollIntoView({block: 'start'});
+});
 document.addEventListener('click', event => {
   if (saveTimer !== undefined && !event.defaultPrevented && event.target.closest?.('a[href], .model-open')) saveFilters();
 }, {capture: true});
