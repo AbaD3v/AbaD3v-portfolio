@@ -376,16 +376,16 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
 }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 36px); }
-  .hero { width: calc(100% - 24px); min-height: 0; align-items: start; }
+  .hero { --hero-art-height: clamp(252px, 46vw, 312px); width: calc(100% - 24px); min-height: 0; align-items: start; }
   .hero-backdrop { background-position: 75% 64%; }
   .hero-mist { inset: 20% -14% -8% -9%; background-position: 77% 68%; }
   .hero-reflection { inset-inline: 7%; height: 13%; }
-  .hero-copy { max-width: none; padding: 1.9rem 1.25rem clamp(15.75rem, 46vw, 19.5rem); }
+  .hero-copy { max-width: none; padding: 1.9rem 1.25rem var(--hero-art-height); }
   h1 { font-size: clamp(3rem, calc(14.4vw + .65rem), 6rem); }
   .hero-lead { margin-top: 1rem; }
   .actions { margin-top: 1.25rem; }
   .button { padding-inline: .65rem; font-size: .875rem; }
-  .hero-glow, .hero-art::before, .orbital-canvas { inset: auto 0 0; width: 100%; height: clamp(15.75rem, 46vw, 19.5rem); }
+  .hero-glow, .hero-art::before, .orbital-canvas { inset: auto 0 0; width: 100%; height: var(--hero-art-height); }
   .hero-art::after { background: linear-gradient(0deg, transparent 25%, #100e124d 49%, #100e12e8 65%, #100e12 98%); }
   .section { padding-block: 2.95rem; }
   .featured-grid { grid-template-columns: 1fr; }
