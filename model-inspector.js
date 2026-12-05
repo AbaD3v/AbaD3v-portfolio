@@ -13,6 +13,7 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   const zoom = dialog.querySelector('input[type="range"]');
   const minZoom = Number(zoom.min);
   const maxZoom = Number(zoom.max);
+  const constrainZoom = value => Math.round(Math.max(minZoom, Math.min(maxZoom, value)));
   const zoomSteps = [...dialog.querySelectorAll('[data-zoom]')].map(button => ({
     button, step: Number(button.dataset.zoom),
   }));
@@ -93,7 +94,7 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   }
 
   function setZoom(value) {
-    const percent = Math.round(Math.max(minZoom, Math.min(maxZoom, value)));
+    const percent = constrainZoom(value);
     view.zoom = percent / 100;
     zoom.value = String(percent);
     zoom.setAttribute('aria-valuetext', percent + '%');
@@ -162,17 +163,25 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
     if (event.button !== 0 || pointers.size >= 2) return;
     pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
     canvas.setPointerCapture(event.pointerId);
-    pauseRotation();
     if (pointers.size === 2) pinch = {distance: pinchDistance(), zoom: Number(zoom.value)};
   });
   canvas.addEventListener('pointermove', event => {
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
+    const dx = event.clientX - previous.x;
+    const dy = event.clientY - previous.y;
+    if (!pinch && Math.hypot(dx, dy) <= (playing ? 3 : 0)) return;
     pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
     if (pinch) {
-      setZoom(pinch.zoom * pinchDistance() / pinch.distance);
+      const percent = constrainZoom(pinch.zoom * pinchDistance() / pinch.distance);
+      if (percent === zoom.valueAsNumber) return;
+      pauseRotation();
+      setZoom(percent);
     } else {
-      turn((event.clientX - previous.x) * .012, (event.clientY - previous.y) * .010);
+      const oldPitch = view.pitch;
+      turn(dx * .012, dy * .010);
+      if (!dx && view.pitch === oldPitch) return;
+      pauseRotation();
       requestPaint();
     }
   });
