@@ -11,6 +11,11 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
   const maxWidth = canvas.width;
 
   const zoom = dialog.querySelector('input[type="range"]');
+  const minZoom = Number(zoom.min);
+  const maxZoom = Number(zoom.max);
+  const zoomSteps = [...dialog.querySelectorAll('[data-zoom]')].map(button => ({
+    button, step: Number(button.dataset.zoom),
+  }));
   const zoomReadout = dialog.querySelector('output');
   const play = dialog.querySelector('[data-play]');
   const scenePicker = dialog.querySelector('[data-scene]');
@@ -83,12 +88,19 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
     setZoom(selected?.art.fitZoom ?? initialView.zoom * 100);
   }
 
+  function atZoomLimit(step) {
+    return zoom.valueAsNumber === (step < 0 ? minZoom : maxZoom);
+  }
+
   function setZoom(value) {
-    const percent = Math.round(Math.max(Number(zoom.min), Math.min(Number(zoom.max), value)));
+    const percent = Math.round(Math.max(minZoom, Math.min(maxZoom, value)));
     view.zoom = percent / 100;
     zoom.value = String(percent);
     zoom.setAttribute('aria-valuetext', percent + '%');
     zoomReadout.value = percent + '%';
+    for (const {button, step} of zoomSteps) {
+      button.setAttribute('aria-disabled', String(atZoomLimit(step)));
+    }
     requestPaint();
   }
 
@@ -137,12 +149,13 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
 
   zoom.addEventListener('input', () => {
     pauseRotation();
-    setZoom(Number(zoom.value));
+    setZoom(zoom.valueAsNumber);
   });
-  for (const button of dialog.querySelectorAll('[data-zoom]')) {
+  for (const {button, step} of zoomSteps) {
     button.addEventListener('click', () => {
+      if (atZoomLimit(step)) return;
       pauseRotation();
-      setZoom(Number(zoom.value) + Number(button.dataset.zoom));
+      setZoom(zoom.valueAsNumber + step);
     });
   }
   canvas.addEventListener('pointerdown', event => {
@@ -179,11 +192,12 @@ export function createInspector(dialog, draw, onStateChange, scenes = []) {
     const zoomStep = zoomKeys[event.key];
     if (!direction && !zoomStep && event.key !== 'Home') return;
     event.preventDefault();
+    if (zoomStep && atZoomLimit(zoomStep)) return;
     pauseRotation();
     if (direction) {
       turn(...direction);
       requestPaint();
-    } else if (zoomStep) setZoom(Number(zoom.value) + zoomStep);
+    } else if (zoomStep) setZoom(zoom.valueAsNumber + zoomStep);
     else reset();
   });
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
