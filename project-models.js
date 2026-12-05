@@ -1171,38 +1171,85 @@ function fields(root) {
   };
 }
 
-function paperTexture(accent, illustration) {
-  return texture(300, 355, (ctx, width, height) => {
-    ctx.fillStyle = '#f5e7cc';
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = '#b29a77';
-    for (let i = 0; i < 9; i++) ctx.fillRect(27, 83 + i * 24, 235 - (i % 3 === 1 ? 54 : 0), 4);
-    ctx.fillStyle = accent;
-    ctx.fillRect(27, 36, 137, 10);
-    if (illustration) {
-      ctx.fillStyle = '#e7d6b9';
-      ctx.fillRect(30, 92, 239, 119);
-      ctx.fillStyle = accent;
-      ctx.fillRect(60, 122, 28, 62);
-      ctx.fillRect(110, 142, 28, 42);
-      ctx.fillRect(159, 107, 28, 77);
-      ctx.fillRect(210, 128, 28, 56);
+function bookPaper() {
+  return texture(256, 1024, (ctx, width) => {
+    const captions = ['Конспект', 'Схема', 'Заметки', 'Обсуждение'];
+    const inks = ['#673c67', '#5b4277', '#754556', '#505388'];
+    for (let i = 0; i < captions.length; i++) {
+      ctx.save();
+      ctx.translate(0, i * 256);
+      ctx.fillStyle = '#f5e6cc';
+      ctx.fillRect(0, 0, width, 256);
+      ctx.fillStyle = inks[i];
+      ctx.font = '700 26px system-ui, sans-serif';
+      ctx.fillText(captions[i], 23, 48);
+      ctx.fillRect(24, 61, 207, 3);
+      ctx.fillStyle = '#a28275';
+      if (i === 0 || i === 2) {
+        for (let line = 0; line < 7; line++) {
+          const y = 87 + line * 21;
+          if (i === 2) ctx.fillRect(25, y - 1, 6, 6);
+          ctx.fillRect(i === 2 ? 42 : 25, y, 180 - (line % 3) * 18, 4);
+        }
+      } else if (i === 1) {
+        ctx.fillStyle = '#e5d0bd';
+        ctx.fillRect(24, 82, 208, 137);
+        ctx.strokeStyle = inks[i];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(62, 148);
+        ctx.lineTo(126, 116);
+        ctx.lineTo(194, 160);
+        ctx.lineTo(126, 188);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = inks[i];
+        for (const [x, y] of [[62, 148], [126, 116], [194, 160], [126, 188]]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        for (const [x, y, size] of [[27, 83, 161], [66, 136, 161], [27, 189, 152]]) {
+          ctx.fillStyle = '#d9cadb';
+          ctx.fillRect(x, y, size, 37);
+          ctx.fillStyle = inks[i];
+          ctx.fillRect(x + 12, y + 10, size - 29, 4);
+          ctx.fillRect(x + 12, y + 22, size - 56, 4);
+        }
+      }
+      ctx.restore();
     }
   });
 }
 
-function page(parent, side, level, material) {
-  const geometry = new THREE.PlaneGeometry(.92, 1.25, 22, 6);
-  const vertices = geometry.attributes.position;
-  for (let i = 0; i < vertices.count; i++) {
-    const u = vertices.getX(i) / .92 + .5;
-    const z = vertices.getY(i);
-    const x = side * u * .92;
-    const y = level + Math.sin(Math.PI * u) * .111 - u * .033;
-    vertices.setXYZ(i, x, y, side * z);
+const bookPageColumns = 20;
+const bookPageRows = 5;
+
+function shapeBookPage(geometry, angle, reverse = false) {
+  const positions = geometry.attributes.position;
+  const rise = Math.sin(angle), lean = Math.cos(angle);
+  const step = .92 / bookPageColumns;
+  let x = 0, y = 0;
+  // Integrate the slope from the spine so the sheet keeps its width as it curls.
+  for (let column = 0; column <= bookPageColumns; column++) {
+    const u = column / bookPageColumns;
+    if (column > 0) {
+      const middle = u - .5 / bookPageColumns;
+      const tangent = angle + lean * (.33 * Math.cos(Math.PI * middle) - .038)
+        + rise * .94 * (middle - .43);
+      x += step * Math.cos(tangent);
+      y += step * Math.sin(tangent);
+    }
+    const index = reverse ? bookPageColumns - column : column;
+    for (let row = 0; row <= bookPageRows; row++) {
+      const alongSpine = row / bookPageRows - .5;
+      positions.setXYZ(row * (bookPageColumns + 1) + index,
+        x, y + .035 * rise * u * alongSpine, alongSpine * 1.25);
+    }
   }
+  positions.needsUpdate = true;
   geometry.computeVertexNormals();
-  return place(parent, geometry, material);
 }
 
 function book(root) {
@@ -1210,6 +1257,13 @@ function book(root) {
   const cream = surface(0xdcc7a1, {side: THREE.DoubleSide, roughness: .81});
   const spine = surface(0x926f80);
   const ribbon = neon(0xd391ff);
+  const paper = bookPaper();
+  function printedPage(index, reverse = false) {
+    const map = paper.clone();
+    map.repeat.set(reverse ? -1 : 1, .25);
+    map.offset.set(reverse ? 1 : 0, .75 - index * .25);
+    return surface(0xfff5e2, {map, side: reverse ? THREE.BackSide : THREE.FrontSide, roughness: .85});
+  }
   const bind = cylinder(root, .107, 1.43, plum, 0, -.268);
   bind.rotation.x = Math.PI / 2;
   for (const side of [-1, 1]) {
@@ -1217,25 +1271,42 @@ function book(root) {
     cover.rotation.x = -Math.PI / 2;
     cover.rotation.z = side * .023;
     block(root, .917, .057, 1.237, spine, side * .461, -.248);
-    for (let i = 0; i < 4; i++) page(root, side, -.226 + i * .029, cream);
-    const map = paperTexture(side > 0 ? '#835e93' : '#7a526e', side < 0);
-    page(root, side, -.13, surface(0xfff1d9, {map, side: THREE.DoubleSide, roughness: .9}));
+    const sheet = new THREE.PlaneGeometry(.92, 1.25, bookPageColumns, bookPageRows);
+    shapeBookPage(sheet, side < 0 ? Math.PI : 0, side < 0);
+    for (let i = 0; i < 4; i++) place(root, sheet, cream, 0, -.226 + i * .026);
+    place(root, sheet, printedPage(side < 0 ? 0 : 2), 0, -.130);
   }
-  const turningSheet = page(root, 1, -.13, surface(0xffedce, {
-    map: paperTexture('#946c9e', false), side: THREE.DoubleSide, roughness: .87,
-  }));
+  const turning = new THREE.PlaneGeometry(.92, 1.25, bookPageColumns, bookPageRows);
+  turning.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  turning.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.13);
+  place(root, turning, printedPage(1), 0, -.113);
+  place(root, turning, printedPage(3, true), 0, -.113);
   const bookmark = bevel(root, .084, .31, .014, .019, ribbon, -.029, -.11, .648);
   bookmark.rotation.x = -.9;
-  const note = group(root, -.66, .411, -.15);
-  bevel(note, .48, .35, .039, .06, surface(0xb987ca, {metalness: .33, roughness: .4}));
-  for (let i = 0; i < 3; i++) {
-    block(note, .265 - .047 * (i % 2), .012, .010, cream, -.014 - .02 * (i % 2), .075 - i * .067, .027);
+  const note = group(root, -.59, .37, -.78);
+  const notePaper = surface(0xcc9add, {metalness: .26, roughness: .40});
+  bevel(note, .48, .35, .043, .061, notePaper);
+  const noteInk = surface(0x55335e, {metalness: .15});
+  for (const face of [-1, 1]) {
+    block(note, .083, .106, .009, noteInk, -.123 * face, .017, face * .034);
+    block(note, .050, .072, .006, notePaper, -.123 * face, .017, face * .040);
+    block(note, .152, .018, .009, noteInk, .043 * face, .050, face * .034);
+    block(note, .112, .018, .009, noteInk, .023 * face, -.018, face * .034);
   }
+  const {smoothstep} = THREE.MathUtils;
+  let previousAngle = -1;
   return t => {
-    turningSheet.rotation.z = .11 + .86 * (.5 + .5 * Math.sin(t * 1.37)) ** 1.7;
-    note.position.y = .411 + Math.sin(t * 1.42 + .38) * .084;
-    note.rotation.set(-.12 + Math.sin(t * .77) * .12, .17, -.29);
-    bookmark.rotation.x = -.88 + Math.sin(t * 1.52) * .10;
+    const time = t % 10;
+    const phase = time * Math.PI / 5;
+    const travel = smoothstep(time, .75, 3.2) * (1 - smoothstep(time, 6.6, 9.1));
+    const angle = Math.PI * travel;
+    if (angle !== previousAngle) {
+      shapeBookPage(turning, angle);
+      previousAngle = angle;
+    }
+    note.position.y = .36 + travel * .090 + Math.sin(phase) * .033;
+    note.rotation.set(-.13 + .12 * Math.sin(phase), .17, -.23 + travel * .12);
+    bookmark.rotation.x = -.88 + Math.sin(phase) * .071;
   };
 }
 
@@ -1344,7 +1415,7 @@ const definitions = {
   sql: [sql, 0x6bdcbf, 1.10],
   voice: [voice, 0xffa46a, 1.13],
   agro: [fields, 0x8bd7a2, 1.06],
-  bilim: [book, 0xd99df2, 1.18],
+  bilim: [book, 0xd99df2, 1.10],
   apex: [driftCar, 0xffaa6e, 1.02],
 };
 
