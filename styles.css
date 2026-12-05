@@ -456,9 +456,8 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .catalog .section-head { margin-bottom: 1rem; }
   .filters { gap: .42rem .55rem; padding-block: .7rem; margin-bottom: .9rem; }
   .project-list { grid-template-columns: minmax(0, 1fr); }
-  .search input { font-size: 1rem; }
-  .search-icon { left: .75rem; }
-  .search input { padding-left: 2rem; }
+  .search input { font-size: 1rem; padding-inline: min(2rem, 34px) min(.85rem, 4vw); }
+  .search-icon { left: min(.75rem, 12px); top: calc(50% - 8px); }
   .search input::placeholder { font-size: .875rem; }
   .about-grid { grid-template-columns: minmax(0, 1fr); }
 }
