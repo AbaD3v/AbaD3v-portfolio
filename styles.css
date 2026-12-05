@@ -580,7 +580,8 @@ a.project-demo:hover, .feature-body a.project-demo:hover { border-color: var(--h
   .catalog .section-head { margin-bottom: .75rem; }
   .filters { padding-block: .6rem; margin-bottom: .625rem; }
 }
-@media (max-height: 500px) and (orientation: landscape) {
+@media (max-height: 500px) and (orientation: landscape),
+       (max-width: 420px) and (scripting: none) {
   :root { --anchor-offset: 1rem; }
   .masthead { position: relative; }
 }
