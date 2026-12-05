@@ -811,7 +811,7 @@ function studioReflection(renderer) {
   }
 }
 
-function mountShowcase(section) {
+export function mountShowcase(section, covers, {onDemand = false} = {}) {
   const button = section.querySelector('.model-toggle');
   const motion = createMotionPreference('gallery');
   const compact = matchMedia('(max-width: 720px)');
@@ -828,6 +828,10 @@ function mountShowcase(section) {
   const cards = new Map();
   const visible = new Set();
   const inspector = createInspector(document.querySelector('#model-inspector'), drawInspection, sync);
+  if (onDemand && !inspector) {
+    renderer.dispose();
+    return null;
+  }
   const lunarImage = typeof Image === 'function' ? new Image() : null;
   if (lunarImage) {
     // NASA Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720/).
@@ -842,6 +846,7 @@ function mountShowcase(section) {
   }
   let frame = 0;
   let previous = 0;
+  let available = true;
 
   function draw(art, context, width, height, time, yaw, pitch, zoom, lift) {
     const {model, scene, camera, update} = art;
@@ -909,37 +914,56 @@ function mountShowcase(section) {
     }
   }
 
-  const observer = new IntersectionObserver(entries => {
+  function prepareCard(cover) {
+    const existing = cards.get(cover);
+    if (existing) return existing;
+
+    const canvas = cover.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const model = cover.dataset.model;
+    if (model === 'moon' && lunarImage) lunarImage.src = './assets/models/lunar-surface.webp';
+    const art = makeScene(model, model === 'moon' ? lunarImage : undefined);
+    if (renderer.isWebGLRenderer && reflection === undefined) {
+      try { reflection = studioReflection(renderer); } catch { reflection = null; }
+    }
+    if (reflection) {
+      art.scene.environment = reflection.texture;
+      art.scene.environmentIntensity = .59;
+    }
+    const card = {cover, ctx, art, time: 0, tiltX: 0, tiltY: 0};
+    cards.set(cover, card);
+    return card;
+  }
+
+  function openModel(cover) {
+    if (!available || !inspector) return false;
+    const card = prepareCard(cover);
+    if (!card) return false;
+    const trigger = cover.querySelector('.model-open');
+    const name = cover.closest('article').querySelector('h3').textContent;
+    inspector.show(card, name, trigger);
+    return true;
+  }
+
+  const observer = onDemand ? null : new IntersectionObserver(entries => {
     for (const entry of entries) {
       const cover = entry.target;
       if (!entry.isIntersecting) {
         visible.delete(cards.get(cover));
         continue;
       }
-      let card = cards.get(cover);
-      if (!card) {
-        const canvas = cover.querySelector('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) continue;
-        const model = cover.dataset.model;
-        if (model === 'moon' && lunarImage) lunarImage.src = './assets/models/lunar-surface.webp';
-        const art = makeScene(model, model === 'moon' ? lunarImage : undefined);
-        if (renderer.isWebGLRenderer && reflection === undefined) {
-          try { reflection = studioReflection(renderer); } catch { reflection = null; }
-        }
-        if (reflection) {
-          art.scene.environment = reflection.texture;
-          art.scene.environmentIntensity = .59;
-        }
-        card = {cover, ctx, art, time: 0, tiltX: 0, tiltY: 0};
-        cards.set(cover, card);
+      const isNew = !cards.has(cover);
+      const card = prepareCard(cover);
+      if (!card) continue;
+      if (isNew) {
         paint(card);
         button.hidden = false;
         if (inspector) {
           const trigger = cover.querySelector('.model-open');
           const name = cover.closest('article').querySelector('h3').textContent;
           trigger.setAttribute('aria-label', 'Рассмотреть 3D-модель ' + name);
-          trigger.addEventListener('click', () => inspector.show(card, name, trigger));
+          trigger.addEventListener('click', () => openModel(cover));
           trigger.hidden = false;
         }
       } else if (motion.paused && !inspector?.open) {
@@ -950,19 +974,21 @@ function mountShowcase(section) {
     sync();
   }, {rootMargin: '30px'});
 
-  for (const cover of [...section.querySelectorAll('[data-model]'), ...document.querySelectorAll('#catalog [data-model]')]) {
-    observer.observe(cover);
-    cover.addEventListener('pointermove', event => {
-      const card = cards.get(cover);
-      if (!card || motion.paused || event.pointerType !== 'mouse') return;
-      const box = cover.getBoundingClientRect();
-      card.tiltX = ((event.clientX - box.left) / box.width - .5) * .45;
-      card.tiltY = ((event.clientY - box.top) / box.height - .5) * .26;
-    });
-    cover.addEventListener('pointerleave', () => {
-      const card = cards.get(cover);
-      if (card) card.tiltX = card.tiltY = 0;
-    });
+  if (observer) {
+    for (const cover of covers) {
+      observer.observe(cover);
+      cover.addEventListener('pointermove', event => {
+        const card = cards.get(cover);
+        if (!card || motion.paused || event.pointerType !== 'mouse') return;
+        const box = cover.getBoundingClientRect();
+        card.tiltX = ((event.clientX - box.left) / box.width - .5) * .45;
+        card.tiltY = ((event.clientY - box.top) / box.height - .5) * .26;
+      });
+      cover.addEventListener('pointerleave', () => {
+        const card = cards.get(cover);
+        if (card) card.tiltX = card.tiltY = 0;
+      });
+    }
   }
 
   document.addEventListener('visibilitychange', sync);
@@ -978,9 +1004,10 @@ function mountShowcase(section) {
     sync();
   });
   renderer.domElement.addEventListener('webglcontextlost', () => {
-    observer.disconnect();
+    available = false;
+    observer?.disconnect();
     visible.clear();
-    for (const cover of cards.keys()) {
+    for (const cover of covers) {
       cover.classList.remove('has-model');
       if (inspector) cover.querySelector('.model-open').hidden = true;
     }
@@ -988,7 +1015,5 @@ function mountShowcase(section) {
     button.hidden = true;
     sync();
   });
+  return {openModel};
 }
-
-const gallery = document.querySelector('#projects');
-if (gallery && 'IntersectionObserver' in window) mountShowcase(gallery);
