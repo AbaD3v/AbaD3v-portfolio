@@ -693,51 +693,94 @@ function chat(root) {
 }
 
 function sql(root) {
-  const turquoise = neon(0x68ecbf), dark = surface(0x233b38), lid = surface(0x88b9aa,{metalness: .67,roughness:.29});
+  const turquoise = neon(0x68ecbf), dark = surface(0x233b38), lid = surface(0x88b9aa, {metalness: .67, roughness: .29});
   const disks = [];
   for (let i = 0; i < 3; i++) {
     const layer = group(root, -.72, -.48 + i * .31, .21);
-    cylinder(layer, .46, .22, dark);
-    cylinder(layer, .46, .045, lid, 0, .10);
-    const band = ring(layer, .457, .015, turquoise, 0, -.063);
+    cylinder(layer, .46, .216, dark);
+    cylinder(layer, .469, .032, lid, 0, .124);
+    const signal = turquoise.clone();
+    const band = ring(layer, .455, .015, signal, 0, -.063);
     band.rotation.x = Math.PI / 2;
-    for (const x of [-.15,0,.15]) {
-      const z = Math.sqrt(.454 ** 2 - x ** 2);
-      block(layer, .049, .025, .013, lid, x, .027, z);
+    for (const angle of [-.32, 0, .32]) {
+      const led = block(layer, .049, .023, .013, signal, Math.sin(angle) * .462, .025, Math.cos(angle) * .462);
+      led.rotation.y = angle;
     }
-    disks.push(layer);
+    disks.push({layer, signal});
   }
+  const top = disks.at(-1).layer;
+  const dial = ring(top, .314, .008, dark, 0, .142);
+  dial.rotation.x = Math.PI / 2;
+  cylinder(top, .084, .013, dark, 0, .146);
+  cylinder(top, .042, .008, turquoise, 0, .154);
+
   const panel = group(root, .57, .22, -.21);
-  panel.rotation.y = -.08;
   bevel(panel, 1.40, .96, .14, .081, lid);
   bevel(panel, 1.32, .887, .027, .063, dark, 0, 0, .083);
-  const code = texture(480, 300, (ctx, width, height) => {
+  const screenHeight = 240;
+  const code = texture(384, screenHeight * 2, (ctx, width, height) => {
     ctx.fillStyle = '#112925';
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = '#214039';
-    ctx.fillRect(0, 0, width, 47);
-    [38,62,86].forEach(x => {
-      ctx.beginPath();
-      ctx.arc(x, 24, 6, 0, 2 * Math.PI);
-      ctx.fillStyle = '#56b29a';
-      ctx.fill();
+    function header(y, title) {
+      ctx.fillStyle = '#214039';
+      ctx.fillRect(0, y, width, 38);
+      ctx.fillStyle = '#76e4bd';
+      for (const x of [19, 36, 53]) {
+        ctx.beginPath();
+        ctx.arc(x, y + 19, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#d6eee4';
+      ctx.font = '700 19px system-ui, sans-serif';
+      ctx.fillText(title, 79, y + 26);
+    }
+    header(0, 'SQL');
+    ctx.font = '700 27px monospace';
+    const query = [['SELECT', ' name'], ['FROM', ' products'], ['ORDER BY', ' price;']];
+    query.forEach(([keyword, value], i) => {
+      const y = 86 + i * 52;
+      ctx.fillStyle = '#8af6c9';
+      ctx.fillText(keyword, 22, y);
+      ctx.fillStyle = '#ffe1b1';
+      ctx.fillText(value, 22 + ctx.measureText(keyword).width, y);
     });
-    ctx.font = '700 34px monospace';
-    const rows = [['SELECT', ' name'], ['FROM', ' products'], ['ORDER BY', ' price;']];
-    rows.forEach(([keyword, value], i) => {
-      const y = 104 + i * 59;
-      ctx.fillStyle = '#72f0bb';
-      ctx.fillText(keyword, 23, y);
-      ctx.fillStyle = '#f6d2a4';
-      ctx.fillText(value, 23 + ctx.measureText(keyword).width, y);
-    });
+    header(screenHeight, 'Результат');
+    ctx.fillStyle = '#6ec0a4';
+    ctx.font = '700 17px monospace';
+    ctx.fillText('NAME', 66, screenHeight + 66);
+    for (const [i, name] of ['Orbit', 'Nova', 'Atlas'].entries()) {
+      const y = screenHeight + 80 + i * 47;
+      ctx.fillStyle = i % 2 ? '#24443d' : '#1b3933';
+      ctx.fillRect(16, y, width - 32, 42);
+      ctx.fillStyle = '#69bca3';
+      ctx.font = '600 20px monospace';
+      ctx.fillText(String(i + 1), 31, y + 28);
+      ctx.fillStyle = '#f3f4df';
+      ctx.font = '700 26px monospace';
+      ctx.fillText(name, 66, y + 29);
+    }
   });
-  place(panel,new THREE.PlaneGeometry(1.197,.748),new THREE.MeshBasicMaterial({map:code}),0,0,.106);
-  const cursor = block(panel,.038,.013,.012,turquoise,-.51,-.296,.114);
+  code.wrapT = THREE.RepeatWrapping;
+  code.repeat.y = .5;
+  place(panel, new THREE.PlaneGeometry(1.197, .748), new THREE.MeshBasicMaterial({map: code, toneMapped: false}), 0, 0, .106);
+  const cursor = block(panel, .044, .012, .008, turquoise, -.50, -.301, .114);
+  const panelSignal = turquoise.clone();
+  block(panel, .124, .015, .009, panelSignal, .514, -.408, .107);
   return t => {
-    disks.forEach((disk, i) => { disk.position.y = -.48 + i * .31 + Math.sin(t * 1.5 - i * .8) * .07; });
-    cursor.scale.x = .6 + .4 * Math.cos(t * 3.7) ** 2;
-    panel.rotation.y = -.08 + Math.sin(t * .82) * .14;
+    const time = t % 8.4;
+    const phase = time * Math.PI * 2 / 8.4;
+    const result = THREE.MathUtils.smoothstep(time, 3.47, 4.02);
+    const repeat = THREE.MathUtils.smoothstep(time, 7.77, 8.4);
+    code.offset.y = .5 * (1 - result - repeat);
+    cursor.visible = result === 0;
+    cursor.scale.x = .65 + .35 * Math.cos(phase * 5) ** 2;
+    panelSignal.emissiveIntensity = .22 + .63 * result * (1 - repeat);
+    panel.rotation.y = -.08 + Math.sin(phase) * .13;
+    disks.forEach(({layer, signal}, i) => {
+      layer.position.y = -.48 + i * .31 + Math.sin(phase * 2 - i * .8) * .04;
+      const pulse = (time - (2.43 + i * .42)) / .31;
+      signal.emissiveIntensity = .25 + 1.08 * Math.exp(-(pulse ** 2));
+    });
   };
 }
 
@@ -1033,7 +1076,7 @@ const definitions = {
   civic: [nodeCore, 0x91a6ff, 1.07],
   kindergarten: [kindergarten, 0xe0bd77, 1.13],
   chat: [chat, 0xd2a4fc, 1.19],
-  sql: [sql, 0x6bdcbf, 1.18],
+  sql: [sql, 0x6bdcbf, 1.10],
   voice: [voice, 0xffa46a, 1.13],
   agro: [fields, 0x8bd7a2, 1.06],
   bilim: [book, 0xd99df2, 1.18],
