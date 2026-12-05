@@ -21,8 +21,10 @@ function requestUpdate() {
 }
 
 function updateHeader() {
+  const height = header.getBoundingClientRect().height;
+  header.classList.toggle('is-tall', height * 3 > window.innerHeight);
   const sticky = getComputedStyle(header).position === 'sticky';
-  const offset = sticky ? Math.ceil(header.getBoundingClientRect().height + 12) + 'px' : '1rem';
+  const offset = sticky ? Math.ceil(height + 12) + 'px' : '1rem';
   document.documentElement.style.setProperty('--anchor-offset', offset);
   requestUpdate();
 }
