@@ -346,8 +346,8 @@ function mountHero(art) {
     const moving = !paused && inView;
     art.classList.toggle('is-moving', moving);
     toggle.classList.toggle('is-paused', paused);
-    toggle.setAttribute('aria-label', paused ? 'Запустить анимацию первого экрана' : 'Приостановить анимацию первого экрана');
-    toggle.title = toggle.getAttribute('aria-label');
+    toggle.setAttribute('aria-pressed', String(!paused));
+    toggle.title = paused ? 'Запустить анимацию первого экрана' : 'Приостановить анимацию первого экрана';
     if (inView && portal && resizePending) {
       resizePending = false;
       portal.resize(elapsed, view);

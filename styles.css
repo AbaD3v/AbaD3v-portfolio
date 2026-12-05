@@ -510,9 +510,11 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .inspector-header, .inspector-tools { gap: .45rem; }
   .inspector-zoom { flex-basis: 100%; gap: .35rem; }
 }
-@media (max-width: 370px) {
-  .inspector-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .inspector-zoom label { grid-column: 1 / -1; }
+@media (max-width: 23.5em) {
+  .inspector-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .inspector-zoom label { grid-area: 1 / 1 / 2 / 3; }
+  .inspector-zoom output { grid-area: 1 / 3; min-width: 0; }
+  .inspector-zoom [data-zoom='10'] { justify-self: end; }
   .inspector-zoom input { width: 100%; }
 }
 
