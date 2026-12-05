@@ -922,7 +922,12 @@ export function mountShowcase(section, covers, {onDemand = false} = {}) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     const model = cover.dataset.model;
-    if (model === 'moon' && lunarImage) lunarImage.src = './assets/models/lunar-surface.webp';
+    if (model === 'moon' && lunarImage) {
+      const smallTexture = compact.matches || navigator.connection?.saveData;
+      lunarImage.src = smallTexture
+        ? './assets/models/lunar-surface-mobile.webp'
+        : './assets/models/lunar-surface.webp';
+    }
     const art = makeScene(model, model === 'moon' ? lunarImage : undefined);
     if (renderer.isWebGLRenderer && reflection === undefined) {
       try { reflection = studioReflection(renderer); } catch { reflection = null; }

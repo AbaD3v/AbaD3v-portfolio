@@ -189,8 +189,11 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
 .feature:target { border-color: var(--hot); }
 .cover { min-height: clamp(194px, 19vw, 256px); position: relative; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); }
 .feature-wide .cover { min-height: clamp(220px, 24vw, 315px); }
-.project-poster, .project-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.project-canvas { display: none; }
+.project-poster, .project-canvas {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  object-fit: contain; pointer-events: none; transition: opacity .18s ease;
+}
+.project-canvas { opacity: 0; }
 .cover[data-model] { background: radial-gradient(ellipse at 53% 48%, var(--stage-light), transparent 73%), linear-gradient(152deg, var(--stage-dark), #101015 99%); }
 .cover[data-model]::before {
   content: ''; position: absolute; inset: 0;
@@ -203,8 +206,8 @@ h2 { font-size: clamp(1.875rem, calc(1.18rem + 2.95vw), 3.875rem); line-height: 
   pointer-events: none;
 }
 .feature:not(.feature-moon) :is(.project-poster, .project-canvas) { transform: scale(1.06); }
-.cover.has-model .project-poster { visibility: hidden; }
-.cover.has-model .project-canvas { display: block; }
+.cover.has-model .project-poster { opacity: 0; }
+.cover.has-model .project-canvas { opacity: 1; }
 .project-poster, .project-canvas { filter: drop-shadow(0 16px 17px #05050975); }
 .cover-moon { --stage-light: #67517e; --stage-dark: #252037; }
 .cover-neighbors { --stage-light: #29483d; --stage-dark: #182620; }
@@ -504,6 +507,13 @@ html:has(.model-inspector[open]) { overflow: hidden; }
   .inspector-zoom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .inspector-zoom label { grid-column: 1 / -1; }
   .inspector-zoom input { width: 100%; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .masthead, .model-inspector::backdrop {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
 }
 
 @media (forced-colors: active) {
