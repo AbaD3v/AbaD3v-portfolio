@@ -624,7 +624,7 @@ function shopDisplay() {
   return textureAtlas;
 }
 
-function phone(parent, x, y, z, color, display) {
+function phone(parent, x, y, z, color, display, statusLight) {
   const device = group(parent, x, y, z);
   const caseMaterial = surface(color, {metalness: .65, roughness: .28});
   const bezel = surface(0x34354b);
@@ -642,14 +642,20 @@ function phone(parent, x, y, z, color, display) {
     globe(device, .032, screen, u, v, -.121);
   }
   globe(device, .017, neon(0xffdfac), -.151, .536, -.108);
+  const emblem = surface(0xe9e4d5, {metalness: .3, roughness: .43});
+  bevel(device, .20, .146, .014, .025, emblem, 0, -.09, -.099);
+  const handle = arc(device, .048, .008, 0, Math.PI, emblem);
+  handle.position.set(0, -.019, -.105);
+  bevel(device, .138, .025, .012, .009, statusLight, 0, -.427, -.098);
   return device;
 }
 
 function shop(root) {
   const map = shopDisplay();
   const display = new THREE.MeshBasicMaterial({map, toneMapped: false});
-  const front = phone(root, -.51, -.04, .23, 0xf1a16e, display);
-  const back = phone(root, .51, .13, -.28, 0x9db9cb, display);
+  const statusLight = neon(0x8feac7);
+  const front = phone(root, -.51, -.04, .23, 0xf1a16e, display, statusLight);
+  const back = phone(root, .51, .13, -.28, 0x9db9cb, display, statusLight);
   front.rotation.z = .18;
   back.rotation.z = -.22;
   return t => {
@@ -657,6 +663,7 @@ function shop(root) {
     const stage = phase * 3;
     const progress = THREE.MathUtils.smoothstep(stage % 1, .83, 1);
     map.offset.y = (2 - Math.floor(stage) - progress) / 3;
+    statusLight.emissiveIntensity = .13 + .48 * Math.sin(stage * Math.PI) ** 2;
     const sway = phase * Math.PI * 2;
     front.position.y = -.04 + Math.sin(sway) * .10;
     back.position.y = .13 + Math.sin(sway + 1.8) * .10;
